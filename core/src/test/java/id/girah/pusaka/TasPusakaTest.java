@@ -84,4 +84,19 @@ class TasPusakaTest {
         Map<Pusaka, Integer> isi = tas.getIsi();
         assertThrows(UnsupportedOperationException.class, () -> isi.put(new TirtaSuci(), 99));
     }
+
+    @Test
+    @DisplayName("Salinan tas independen: memakai pusaka di tas utama tidak mengubah salinan")
+    void salinanIndependen() {
+        tas.tambah(new TirtaSuci(), 2);
+        tas.tambah(new KembangKantil(), 1);
+        TasPusaka cadangan = tas.salin();
+
+        senopati.terimaSerangan(40);
+        tas.gunakan(new TirtaSuci(), senopati, senopati);
+
+        assertEquals(1, tas.jumlah(new TirtaSuci()));
+        assertEquals(2, cadangan.jumlah(new TirtaSuci()));
+        assertEquals(1, cadangan.jumlah(new KembangKantil()));
+    }
 }

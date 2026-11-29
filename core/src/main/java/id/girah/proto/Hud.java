@@ -165,12 +165,15 @@ public class Hud implements Disposable {
 
     private void drawTop(SpriteBatch batch, ArenaData arena, ArenaData.Mode mode, List<Actor25D> party, Actor25D active) {
         // round + arena name, top left
+        String round = game.roundLabel();
         String place = arena.title + " - " + ("day".equals(mode.name) ? "siang" : "malam");
+        layout.setText(font, round);
+        float rw = layout.width;
         layout.setText(font, place);
-        float w = Math.max(layout.width, 70) + 14;
+        float w = Math.max(Math.max(layout.width, rw), 70) + 18;
         panel.draw(batch, 4, H - 36, w, 32);
         font.setColor(GOLD);
-        font.draw(batch, game.roundLabel(), 11, H - 10);
+        font.draw(batch, round, 11, H - 10);
         font.setColor(MUTED);
         font.draw(batch, place, 11, H - 21);
 
@@ -288,8 +291,15 @@ public class Hud implements Disposable {
             return;
         }
         String[] items = game.menuItems();
-        float mw = 64;
-        float mh = 10 + items.length * 11;
+        float maxItemW = 0f;
+        for (String item : items) {
+            layout.setText(font, item);
+            if (layout.width > maxItemW) {
+                maxItemW = layout.width;
+            }
+        }
+        float mw = Math.max(64f, maxItemW + 22f);
+        float mh = 14 + items.length * 11;
         // float the menu next to the active member, toward the open middle of the arena
         float ax = ux(active.footX());
         float ay = uy(active.footY() + 30f);
@@ -299,7 +309,7 @@ public class Hud implements Disposable {
         for (int i = 0; i < items.length; i++) {
             boolean enabled = game.menuEnabled(i);
             boolean sel = i == game.menuIndex() && !game.choosingTarget();
-            float ty = y + mh - 6 - i * 11;
+            float ty = y + mh - 8 - i * 11;
             font.setColor(!enabled ? DIM : sel ? GOLD : TEXT);
             font.draw(batch, items[i], x + 12, ty);
             if (i == game.menuIndex()) {
@@ -309,7 +319,7 @@ public class Hud implements Disposable {
         // name tag over the active member
         outlined.setColor(GOLD);
         layout.setText(outlined, active.name);
-        outlined.draw(batch, active.name, x + mw / 2f - layout.width / 2f, y + mh + 10);
+        outlined.draw(batch, active.name, x + mw / 2f - layout.width / 2f, y + mh + 11);
     }
 
     private void drawPopups(SpriteBatch batch) {
@@ -346,48 +356,58 @@ public class Hud implements Disposable {
         if (title == null) {
             return;
         }
-        String babadText = game.babadMessage();
-        float w = 200;
-        if (babadText != null) {
-            layout.setText(font, babadText);
-            w = Math.max(w, layout.width + 24);
+        String babad = game.babadMessage();
+        String hint = game.resultHint();
+        float w = 210f;
+        layout.setText(outlined, title);
+        w = Math.max(w, layout.width + 32f);
+        if (babad != null) {
+            layout.setText(font, babad);
+            w = Math.max(w, layout.width + 32f);
         }
-        float h = 46;
+        layout.setText(font, hint);
+        w = Math.max(w, layout.width + 32f);
+        float h = babad != null ? 58f : 44f;
         float x = (W - w) / 2f;
         float y = (H - h) / 2f + 20;
         panelActive.draw(batch, x, y, w, h);
         outlined.setColor(GOLD);
         layout.setText(outlined, title);
-        outlined.draw(batch, title, (W - layout.width) / 2f, y + h - 8);
-        String babad = game.babadMessage();
+        outlined.draw(batch, title, (W - layout.width) / 2f, y + h - 10);
         font.setColor(MUTED);
         if (babad != null) {
             layout.setText(font, babad);
-            font.draw(batch, babad, (W - layout.width) / 2f, y + h - 21);
+            font.draw(batch, babad, (W - layout.width) / 2f, y + h - 26);
         }
         font.setColor(TEXT);
-        String hint = game.resultHint();
         layout.setText(font, hint);
-        font.draw(batch, hint, (W - layout.width) / 2f, y + 12);
+        font.draw(batch, hint, (W - layout.width) / 2f, y + 16);
     }
 
     private void drawHelp(SpriteBatch batch, PostProcessor.Settings fx, CameraRig rig) {
         boolean real = game.session != null;
         String[] help = {
-                "Panah: pilih   Enter/Z: pakai   Backspace/X: batal",
+                "Panah: pilih   Enter/Z: pakai   ESC/Backspace: batal",
                 real ? "Enter juga mempercepat narasi" : "SPASI serang cepat   J mantra   K jurus Pendekar",
-                real ? "C contoh layar cerita" : "X Pendekar diserang   G gugur/bangkit   E pamer efek",
+                real ? "C contoh layar cerita   M suara " + onOff(game.audio.isEnabled()) : "X diserang   G gugur   E pamer   M suara " + onOff(game.audio.isEnabled()),
                 "T siang/malam   1/2 arena   P screenshot   H HUD",
-                "F1 normal map " + onOff(game.useNormals) + "   F2 blur " + onOff(fx.dof) + "   F3 bloom " + onOff(fx.bloom),
+                "F1 normal " + onOff(game.useNormals) + "   F2 blur " + onOff(fx.dof) + "   F3 bloom " + onOff(fx.bloom),
                 "F4 kamera " + onOff(rig.enabled) + "   F5 grading " + onOff(fx.grade) + "   F6 bayangan " + onOff(game.useShadows),
                 "FPS " + Gdx.graphics.getFramesPerSecond() + "   F12 tutup   ESC keluar",
         };
-        float w = 236;
-        float h = 10 + help.length * 10;
+        float maxW = 0f;
+        for (String line : help) {
+            layout.setText(font, line);
+            if (layout.width > maxW) {
+                maxW = layout.width;
+            }
+        }
+        float w = Math.min(W - 8f, maxW + 18f);
+        float h = 14 + help.length * 11;
         panel.draw(batch, W - w - 4, H - h - 4, w, h);
         font.setColor(MUTED);
         for (int i = 0; i < help.length; i++) {
-            font.draw(batch, help[i], W - w + 4, H - 10 - i * 10);
+            font.draw(batch, help[i], W - w + 5, H - 12 - i * 11);
         }
     }
 

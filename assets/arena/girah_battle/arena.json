@@ -1,0 +1,122 @@
+{
+  "name": "Alun-Alun Desa Girah",
+  "modes": {
+    "day": {
+      "sky": "sky_day.png",
+      "ambient": [0.85, 0.86, 0.90],
+      "sun": [0.32, 0.30, 0.28],
+      "sunDir": [-0.7, 0.4, 0.6],
+      "torches": false,
+      "shafts": false,
+      "particles": "ash",
+      "grade": {
+        "sat": 1.05,
+        "tint": [1.0, 1.0, 1.02],
+        "lift": [0.01, 0.01, 0.015],
+        "vignette": 0.32
+      }
+    }
+  },
+  "startMode": "day",
+  "layers": [
+    {
+      "file": "far.png",
+      "parallax": 0.35,
+      "normal": false,
+      "lit": 1.0
+    },
+    {
+      "file": "ground.png",
+      "parallax": 1.0,
+      "normal": true,
+      "lit": 1.0
+    }
+  ],
+  "front": {
+    "file": "front.png",
+    "parallax": 1.35,
+    "normal": true
+  },
+  "torches": [],
+  "staticLights": [
+    {
+      "x": 10,
+      "y": 152,
+      "z": 16,
+      "color": [1.0, 0.58, 0.25],
+      "radius": 95,
+      "intensity": 0.75,
+      "flicker": 0.22
+    },
+    {
+      "x": 630,
+      "y": 152,
+      "z": 16,
+      "color": [1.0, 0.58, 0.25],
+      "radius": 95,
+      "intensity": 0.75,
+      "flicker": 0.22
+    }
+  ],
+  "actors": [
+    {
+      "id": "leak",
+      "name": "Leak",
+      "sprite": "leak",
+      "x": 148,
+      "y": 244,
+      "side": "girah",
+      "float": true,
+      "eyes": [48, 20, 53, 21]
+    },
+    {
+      "id": "pengikut",
+      "name": "Pengikut",
+      "sprite": "pengikut",
+      "x": 120,
+      "y": 282,
+      "side": "girah"
+    },
+    {
+      "id": "pemimpin_pengikut",
+      "name": "Pemimpin Pengikut",
+      "sprite": "pemimpin_pengikut",
+      "x": 210,
+      "y": 270,
+      "side": "girah"
+    },
+    {
+      "id": "pendekar",
+      "name": "Pendekar",
+      "sprite": "pendekar",
+      "x": 422,
+      "y": 256,
+      "side": "pengelana"
+    },
+    {
+      "id": "juru_mantra",
+      "name": "Juru Mantra",
+      "sprite": "juru_mantra",
+      "x": 476,
+      "y": 258,
+      "side": "pengelana",
+      "staff": [60, 20]
+    },
+    {
+      "id": "peramu",
+      "name": "Peramu",
+      "sprite": "peramu",
+      "x": 444,
+      "y": 284,
+      "side": "pengelana"
+    },
+    {
+      "id": "pengintai",
+      "name": "Pengintai",
+      "sprite": "pengintai",
+      "x": 512,
+      "y": 286,
+      "side": "pengelana"
+    }
+  ]
+}

@@ -49,30 +49,30 @@ assets/audio/
 
 | No | File | Diputar saat | Suasana / catatan | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| M1 | `bgm/menu.ogg` | Layar judul | Tenang, misterius, gamelan pelan + drone senja | 🔴 Wajib | | |
-| M2 | `bgm/battle.ogg` | Pertarungan biasa (Hutan Beringin, desa diserang) | Tegang tapi tidak terlalu cepat, kendang dominan, loop | 🔴 Wajib | | |
-| M3 | `bgm/boss.ogg` | Pertarungan Calon Arang (pemakaman Candi Durga) | Paling intens, gong berat, nuansa ritual, loop | 🔴 Wajib | | |
-| M4 | `bgm/cerita.ogg` | Layar cerita/dialog umum (desa, Girah) | Lembut, melankolis, suling + gender | 🟠 Penting | | |
-| M5 | `bgm/istana.ogg` | Balai Kerajaan Daha, Istana Daha | Agung tapi muram (kerajaan dilanda wabah) | 🟢 Tambahan | | |
-| M6 | `bgm/ending-tragis.ogg` | Ending 3 (Akhir Tragis) | Sedih, lambat, sunyi | 🟢 Tambahan | | |
-| M7 | `bgm/ending-pulih.ogg` | Ending 1–2 dan epilog | Hangat, harapan, tetap tenang | 🟢 Tambahan | | |
+| M1 | `bgm/menu.ogg` | Layar judul | Tenang, misterius, gamelan pelan + drone senja | 🔴 Wajib | — | Ada |
+| M2 | `bgm/battle.ogg` | Pertarungan biasa (Hutan Beringin, desa diserang) | Tegang tapi tidak terlalu cepat, kendang dominan, loop | 🔴 Wajib | — | Ada |
+| M3 | `bgm/boss.ogg` | Pertarungan Calon Arang (pemakaman Candi Durga) | Paling intens, gong berat, nuansa ritual, loop | 🔴 Wajib | — | Ada |
+| M4 | `bgm/cerita.ogg` | Layar cerita/dialog umum (desa, Girah) | Lembut, melankolis, suling + gender | 🟠 Penting | — | Ada |
+| M5 | `bgm/istana.ogg` | Balai Kerajaan Daha, Istana Daha | Agung tapi muram (kerajaan dilanda wabah) | 🟢 Tambahan | — | Ada |
+| M6 | `bgm/ending-tragis.ogg` | Ending 3 (Akhir Tragis) | Sedih, lambat, sunyi | 🟢 Tambahan | — | Ada |
+| M7 | `bgm/ending-pulih.ogg` | Ending 1–2 dan epilog | Hangat, harapan, tetap tenang | 🟢 Tambahan | — | Ada |
 
 ## 2. Jingle
 
 | No | File | Diputar saat | Suasana / catatan | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| J1 | `bgm/menang.ogg` | Panel MENANG muncul | Singkat, lega, gong penutup | 🔴 Wajib | | |
-| J2 | `bgm/kalah.ogg` | Panel KALAH muncul | Singkat, suram, nada turun | 🔴 Wajib | | |
-| J3 | `sfx/judul-babak.wav` | Judul babak muncul di layar cerita | Satu pukulan gong + gaung | 🟢 Tambahan | | |
+| J1 | `bgm/menang.ogg` | Panel MENANG muncul | Singkat, lega, gong penutup | 🔴 Wajib | — | Ada |
+| J2 | `bgm/kalah.ogg` | Panel KALAH muncul | Singkat, suram, nada turun | 🔴 Wajib | — | Ada |
+| J3 | `sfx/judul-babak.wav` | Judul babak muncul di layar cerita | Satu pukulan gong + gaung | 🟢 Tambahan | — | Ada |
 
 ## 3. Suara suasana (ambience, diputar pelan di bawah musik)
 
 | No | File | Lokasi | Isi suara | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| A1 | `ambience/hutan.ogg` | Hutan Beringin | Jangkrik, angin di daun, burung malam sesekali | 🟠 Penting | | |
-| A2 | `ambience/malam.ogg` | Pemakaman Candi Durga | Angin dingin, serangga, api obor berderak pelan | 🟠 Penting | | |
-| A3 | `ambience/desa.ogg` | Desa Tapak Wangi, Desa Girah | Ayam, suara warga samar, angin | 🟢 Tambahan | | |
-| A4 | `ambience/istana.ogg` | Balai Kerajaan Daha | Ruang besar, langkah kaki, lampu minyak | 🟢 Tambahan | | |
+| A1 | `ambience/hutan.ogg` | Hutan Beringin | Jangkrik, angin di daun, burung malam sesekali | 🟠 Penting | — | Ada |
+| A2 | `ambience/malam.ogg` | Pemakaman Candi Durga | Angin dingin, serangga, api obor berderak pelan | 🟠 Penting | — | Ada |
+| A3 | `ambience/desa.ogg` | Desa Tapak Wangi, Desa Girah | Ayam, suara warga samar, angin | 🟢 Tambahan | — | Ada |
+| A4 | `ambience/istana.ogg` | Balai Kerajaan Daha | Ruang besar, langkah kaki, lampu minyak | 🟢 Tambahan | — | Ada |
 
 ## 4. Efek suara pertarungan — serangan dasar
 
@@ -80,60 +80,60 @@ Setiap tokoh punya serangan dasar yang berbeda; satu file per jenis serangan.
 
 | No | File | Dipakai oleh | Bunyi | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| S1 | `sfx/tebas-keris.wav` | Pendekar (keris) | Sabetan logam tajam | 🔴 Wajib | | |
-| S2 | `sfx/pukul-tongkat.wav` | Juru Mantra, Pemimpin Pengikut (tongkat) | Pukulan kayu tumpul | 🔴 Wajib | | |
-| S3 | `sfx/lempar.wav` | Peramu (melempar kantung getah) | Lemparan + kantung pecah basah | 🟠 Penting | | |
-| S4 | `sfx/tikam.wav` | Pengintai (belati) | Tusukan cepat, pendek | 🔴 Wajib | | |
-| S5 | `sfx/cakar.wav` | Leak, Calon Arang wujud ritual | Cakaran + desis | 🔴 Wajib | | |
-| S6 | `sfx/golok.wav` | Pengikut (golok) | Ayunan golok berat | 🟠 Penting | | |
-| S7 | `sfx/asap-dupa.wav` | Calon Arang wujud manusia (serangan jarak jauh) | Hembusan asap + bisikan | 🟠 Penting | | |
-| S8 | `sfx/kena.wav` | Semua serangan yang mengenai sasaran | Benturan tubuh (dipadu dengan S1–S7) | 🔴 Wajib | | |
+| S1 | `sfx/tebas-keris.wav` | Pendekar (keris) | Sabetan logam tajam | 🔴 Wajib | — | Ada |
+| S2 | `sfx/pukul-tongkat.wav` | Juru Mantra, Pemimpin Pengikut (tongkat) | Pukulan kayu tumpul | 🔴 Wajib | — | Ada |
+| S3 | `sfx/lempar.wav` | Peramu (melempar kantung getah) | Lemparan + kantung pecah basah | 🟠 Penting | — | Ada |
+| S4 | `sfx/tikam.wav` | Pengintai (belati) | Tusukan cepat, pendek | 🔴 Wajib | — | Ada |
+| S5 | `sfx/cakar.wav` | Leak, Calon Arang wujud ritual | Cakaran + desis | 🔴 Wajib | — | Ada |
+| S6 | `sfx/golok.wav` | Pengikut (golok) | Ayunan golok berat | 🟠 Penting | — | Ada |
+| S7 | `sfx/asap-dupa.wav` | Calon Arang wujud manusia (serangan jarak jauh) | Hembusan asap + bisikan | 🟠 Penting | — | Ada |
+| S8 | `sfx/kena.wav` | Semua serangan yang mengenai sasaran | Benturan tubuh (dipadu dengan S1–S7) | 🔴 Wajib | — | Ada |
 
 ## 5. Efek suara pertarungan — jurus
 
 | No | File | Jurus (tokoh) | Bunyi | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| U1 | `sfx/tebasan-keris-pusaka.wav` | Tebasan Keris Pusaka (Pendekar) | Desing logam panjang + tebasan keras | 🔴 Wajib | | |
-| U2 | `sfx/mantra-lingkar-suci.wav` | Mantra Lingkar Suci (Juru Mantra) | Dengung suci naik + ledakan cahaya, genta | 🔴 Wajib | | |
-| U3 | `sfx/ramuan-penawar.wav` | Ramuan Penawar (Peramu) | Cairan dituang + kilau lembut | 🔴 Wajib | | |
-| U4 | `sfx/langkah-bayangan.wav` | Langkah Bayangan (Pengintai) | Hembusan cepat "whoosh" + tusukan | 🔴 Wajib | | |
-| U5 | `sfx/jerat-kabut.wav` | Jerat Kabut (Leak) | Kabut berdesis melilit | 🟠 Penting | | |
-| U6 | `sfx/asap-wabah.wav` | Asap Wabah (Pengikut) | Asap menyebar + batuk samar | 🟠 Penting | | |
-| U7 | `sfx/kutukan-kabut-ungu.wav` | Kutukan Kabut Ungu (Pemimpin Pengikut) | Gumam mantra gelap + dengung rendah | 🟠 Penting | | |
-| U8 | `sfx/sebar-wabah.wav` | Sebar Wabah (Calon Arang) | Gemuruh kabut besar, angin ritual | 🔴 Wajib | | |
+| U1 | `sfx/tebasan-keris-pusaka.wav` | Tebasan Keris Pusaka (Pendekar) | Desing logam panjang + tebasan keras | 🔴 Wajib | — | Ada |
+| U2 | `sfx/mantra-lingkar-suci.wav` | Mantra Lingkar Suci (Juru Mantra) | Dengung suci naik + ledakan cahaya, genta | 🔴 Wajib | — | Ada |
+| U3 | `sfx/ramuan-penawar.wav` | Ramuan Penawar (Peramu) | Cairan dituang + kilau lembut | 🔴 Wajib | — | Ada |
+| U4 | `sfx/langkah-bayangan.wav` | Langkah Bayangan (Pengintai) | Hembusan cepat "whoosh" + tusukan | 🔴 Wajib | — | Ada |
+| U5 | `sfx/jerat-kabut.wav` | Jerat Kabut (Leak) | Kabut berdesis melilit | 🟠 Penting | — | Ada |
+| U6 | `sfx/asap-wabah.wav` | Asap Wabah (Pengikut) | Asap menyebar + batuk samar | 🟠 Penting | — | Ada |
+| U7 | `sfx/kutukan-kabut-ungu.wav` | Kutukan Kabut Ungu (Pemimpin Pengikut) | Gumam mantra gelap + dengung rendah | 🟠 Penting | — | Ada |
+| U8 | `sfx/sebar-wabah.wav` | Sebar Wabah (Calon Arang) | Gemuruh kabut besar, angin ritual | 🔴 Wajib | — | Ada |
 
 ## 6. Efek suara pertarungan — keadaan tokoh dan pusaka
 
 | No | File | Diputar saat | Bunyi | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| K1 | `sfx/terluka.wav` | Tokoh manusia terkena serangan | Erangan pendek (netral, bisa dipakai semua) | 🟠 Penting | | |
-| K2 | `sfx/gugur.wav` | Pengelana/pengikut gugur | Jatuh berlutut ke tanah | 🔴 Wajib | | |
-| K3 | `sfx/leak-lenyap.wav` | Leak gugur (memudar jadi asap) | Desis memudar | 🟠 Penting | | |
-| K4 | `sfx/berubah-wujud.wav` | Calon Arang berubah ke wujud ritual | Gemuruh + jeritan + gong berat | 🔴 Wajib | | |
-| K5 | `sfx/tirta-suci.wav` | Pusaka Tirta Suci dipakai | Percikan air + denting | 🟠 Penting | | |
-| K6 | `sfx/kembang-kantil.wav` | Pusaka Kembang Kantil dipakai | Kilau lembut + angin harum | 🟠 Penting | | |
-| K7 | `sfx/pulih.wav` | Nyawa/energi pulih (angka hijau) | Nada naik yang lembut | 🟢 Tambahan | | |
-| K8 | `sfx/ritual-runtuh.wav` | Lingkaran ritual runtuh (Babak 5) | Batu retak + ledakan redup | 🟢 Tambahan | | |
+| K1 | `sfx/terluka.wav` | Tokoh manusia terkena serangan | Erangan pendek (netral, bisa dipakai semua) | 🟠 Penting | — | Ada |
+| K2 | `sfx/gugur.wav` | Pengelana/pengikut gugur | Jatuh berlutut ke tanah | 🔴 Wajib | — | Ada |
+| K3 | `sfx/leak-lenyap.wav` | Leak gugur (memudar jadi asap) | Desis memudar | 🟠 Penting | — | Ada |
+| K4 | `sfx/berubah-wujud.wav` | Calon Arang berubah ke wujud ritual | Gemuruh + jeritan + gong berat | 🔴 Wajib | — | Ada |
+| K5 | `sfx/tirta-suci.wav` | Pusaka Tirta Suci dipakai | Percikan air + denting | 🟠 Penting | — | Ada |
+| K6 | `sfx/kembang-kantil.wav` | Pusaka Kembang Kantil dipakai | Kilau lembut + angin harum | 🟠 Penting | — | Ada |
+| K7 | `sfx/pulih.wav` | Nyawa/energi pulih (angka hijau) | Nada naik yang lembut | 🟢 Tambahan | — | Ada |
+| K8 | `sfx/ritual-runtuh.wav` | Lingkaran ritual runtuh (Babak 5) | Batu retak + ledakan redup | 🟢 Tambahan | — | Ada |
 
 ## 7. Antarmuka (UI)
 
 | No | File | Diputar saat | Bunyi | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| I1 | `sfx/pindah.wav` | Memindah pilihan menu (panah atas/bawah) | Klik kayu sangat pendek | 🔴 Wajib | | |
-| I2 | `sfx/pilih.wav` | Memilih (Enter) | Ketukan bonang/kenong kecil | 🔴 Wajib | | |
-| I3 | `sfx/batal.wav` | Kembali (Backspace/X) | Ketukan lebih rendah | 🟠 Penting | | |
-| I4 | `sfx/gagal.wav` | Tombol nonaktif / energi batin tidak cukup | Bunyi tumpul "tidak bisa" | 🟠 Penting | | |
-| I5 | `sfx/dialog.wav` | Baris dialog/narasi berikutnya muncul | Ketukan sangat halus | 🟢 Tambahan | | |
-| I6 | `sfx/giliran.wav` | Giliran pengelana dimulai (menu muncul) | Denting kecil | 🟢 Tambahan | | |
-| I7 | `sfx/mulai.wav` | Tombol "Mulai" di layar judul | Gong kecil | 🟢 Tambahan | | |
+| I1 | `sfx/pindah.wav` | Memindah pilihan menu (panah atas/bawah) | Klik kayu sangat pendek | 🔴 Wajib | — | Ada |
+| I2 | `sfx/pilih.wav` | Memilih (Enter) | Ketukan bonang/kenong kecil | 🔴 Wajib | — | Ada |
+| I3 | `sfx/batal.wav` | Kembali (Backspace/X) | Ketukan lebih rendah | 🟠 Penting | — | Ada |
+| I4 | `sfx/gagal.wav` | Tombol nonaktif / energi batin tidak cukup | Bunyi tumpul "tidak bisa" | 🟠 Penting | — | Ada |
+| I5 | `sfx/dialog.wav` | Baris dialog/narasi berikutnya muncul | Ketukan sangat halus | 🟢 Tambahan | — | Ada |
+| I6 | `sfx/giliran.wav` | Giliran pengelana dimulai (menu muncul) | Denting kecil | 🟢 Tambahan | — | Ada |
+| I7 | `sfx/mulai.wav` | Tombol "Mulai" di layar judul | Gong kecil | 🟢 Tambahan | — | Ada |
 
 ## 8. Suara adegan cerita (dari naskah)
 
 | No | File | Adegan | Bunyi | Prioritas | Sumber | Status |
 |---|---|---|---|---|---|---|
-| C1 | `sfx/kentongan.wav` | Klimaks Babak 5 ("bunyi kentongan terdengar pelan") | Kentongan kayu | 🟢 Tambahan | | |
-| C2 | `sfx/tabuhan.wav` | Klimaks Babak 5 ("disusul tabuhan rendah") | Tabuhan kendang/gong rendah | 🟢 Tambahan | | |
-| C3 | `sfx/warga-berlari.wav` | Babak 4, desa diserang | Langkah banyak orang + teriakan samar | 🟢 Tambahan | | |
+| C1 | `sfx/kentongan.wav` | Klimaks Babak 5 ("bunyi kentongan terdengar pelan") | Kentongan kayu | 🟢 Tambahan | — | Ada |
+| C2 | `sfx/tabuhan.wav` | Klimaks Babak 5 ("disusul tabuhan rendah") | Tabuhan kendang/gong rendah | 🟢 Tambahan | — | Ada |
+| C3 | `sfx/warga-berlari.wav` | Babak 4, desa diserang | Langkah banyak orang + teriakan samar | 🟢 Tambahan | — | Ada |
 
 ---
 
@@ -153,5 +153,4 @@ Setiap tokoh punya serangan dasar yang berbeda; satu file per jenis serangan.
 
 Untuk demo dan presentasi, cukup kerjakan dulu **19 suara berprioritas 🔴 Wajib**. Sisanya bisa menyusul.
 
-**Catatan:** suara belum diputar di kode game. Setelah file-file ini ada di `assets/audio/`, front end
-tinggal menyambungkannya ke momen-momen di atas.
+**Catatan:** seluruh 48 file audio sudah ada di `assets/audio/` dan disambungkan ke kode game lewat `id.girah.proto.AudioManager` (BGM, ambience, jingle, SFX pertarungan, UI, dan adegan cerita; tombol `M` atau menu Pengaturan untuk mematikan/menyalakan suara).

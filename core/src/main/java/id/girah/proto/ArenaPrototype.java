@@ -46,6 +46,8 @@ public class ArenaPrototype extends ApplicationAdapter {
     final ParticleSystem particles = new ParticleSystem();
     /** Efek serangan dan jurus (assets/fx). */
     FxPlayer effects;
+    /** Pengelola musik latar, suara suasana, jingle, dan SFX (assets/audio). */
+    final AudioManager audio = new AudioManager();
     /** Layar cerita dan dialog (tombol C memutar naskah contoh). */
     private StoryLayer story;
     /** Layar judul dan menu utama. */
@@ -81,6 +83,8 @@ public class ArenaPrototype extends ApplicationAdapter {
     BattleSession session;
     /** Tas Pusaka kelompok: dibuat sekali per permainan dan dipakai ulang di setiap pertarungan. */
     private id.girah.pusaka.TasPusaka bag;
+    /** Salinan isi tas sebelum pertarungan dimulai, untuk dipulihkan jika pemain KALAH dan mengulang. */
+    private id.girah.pusaka.TasPusaka bagBeforeBattle;
     /** Status cerita (nilai kepercayaan, penanda pilihan): dibuat sekali per permainan (panduan 11). */
     private id.girah.cerita.StatusCerita storyStatus = new id.girah.cerita.StatusCerita();
     /** Rencana pertarungan yang sedang berjalan (panduan 12), atau {@code null} untuk pertarungan uji dari arena.json. */
@@ -189,8 +193,24 @@ public class ArenaPrototype extends ApplicationAdapter {
         if (bag == null) {
             bag = BattleSession.newBag();
         }
+        bagBeforeBattle = bag.salin();
         session = BattleSession.create(this, arena, rencana, bag, options.demo, options.fast, options.weakBoss);
+        playBattleBgm();
         Gdx.app.log("battle", "rencana: " + rencana);
+    }
+
+    /** Memilih BGM pertarungan: boss di pemakaman atau melawan Calon Arang, selain itu battle biasa. */
+    private void playBattleBgm() {
+        boolean boss = "pemakaman".equals(arena.key);
+        if (!boss && session != null) {
+            for (id.girah.karakter.KarakterMitos k : session.battle.getLawan()) {
+                if ("calon_arang".equals(k.getIdSprite())) {
+                    boss = true;
+                    break;
+                }
+            }
+        }
+        audio.playBgm(boss ? "boss" : "battle");
     }
 
     boolean cameraEffects() {
@@ -255,8 +275,10 @@ public class ArenaPrototype extends ApplicationAdapter {
             if (bag == null) {
                 bag = BattleSession.newBag();
             }
+            bagBeforeBattle = bag.salin();
             session = BattleSession.create(this, arena, bag, options.demo, options.fast, options.weakBoss);
         }
+        playBattleBgm();
     }
 
     /**
@@ -286,6 +308,7 @@ public class ArenaPrototype extends ApplicationAdapter {
         popups.clear();
         popupText.clear();
         applyGrade();
+        audio.playAmbienceForArena(key);
     }
 
     private void applyGrade() {
@@ -385,6 +408,9 @@ public class ArenaPrototype extends ApplicationAdapter {
         if (Gdx.input.isKeyJustPressed(Input.Keys.H)) {
             hud.visible = !hud.visible;
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+            audio.toggleEnabled();
+        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.T) && arena.modes.size() > 1) {
             List<String> names = new ArrayList<>(arena.modes.keySet());
             mode = arena.modes.get(names.get((names.indexOf(mode.name) + 1) % names.size()));
@@ -400,7 +426,7 @@ public class ArenaPrototype extends ApplicationAdapter {
         if (Gdx.input.isKeyJustPressed(Input.Keys.P)) {
             saveScreenshot("screenshots/arena-" + System.currentTimeMillis() + ".png");
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) && (session == null || !session.consumedEsc())) {
             Gdx.app.exit();
         }
     }
@@ -448,7 +474,7 @@ public class ArenaPrototype extends ApplicationAdapter {
 
     private final List<Later> later = new ArrayList<>();
 
-    private void after(float seconds, Runnable r) {
+    void after(float seconds, Runnable r) {
         later.add(new Later(time + seconds, r));
     }
 
@@ -640,8 +666,11 @@ public class ArenaPrototype extends ApplicationAdapter {
         Gdx.app.log("battle", "setelah " + end + ": " + (end == id.girah.battle.StatusBattle.KALAH ? "ulangi"
                 : next != null ? "naskah " + next : "layar judul"));
         if (end == id.girah.battle.StatusBattle.KALAH) {
+            if (bagBeforeBattle != null) {
+                bag = bagBeforeBattle.salin();    // pulihkan pusaka yang terpakai di percobaan yang kalah (C5)
+            }
             if (plan != null) {
-                startBattle(plan.getId());        // ulangi: pengelana dan musuh baru, nyawa penuh, tas yang sama
+                startBattle(plan.getId());        // ulangi: pengelana dan musuh baru, nyawa penuh, tas dipulihkan
             } else {
                 loadArena(arenaIndex, mode.name);
             }
@@ -1594,6 +1623,7 @@ public class ArenaPrototype extends ApplicationAdapter {
         }
         batch.dispose();
         effects.dispose();
+        audio.dispose();
         story.dispose();
         title.dispose();
         lit.dispose();

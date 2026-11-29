@@ -91,11 +91,16 @@ public class TitleLayer implements Disposable {
         index = 0;
         leaving = -1f;
         t = 0f;
+        game.audio.playBgm("menu");
     }
 
     private String[] items() {
         if (settings) {
-            return new String[] {"Efek kamera: " + (game.cameraEffects() ? "ON" : "off"), "Kembali"};
+            return new String[] {
+                    "Efek kamera: " + (game.cameraEffects() ? "ON" : "off"),
+                    "Suara: " + (game.audio.isEnabled() ? "ON" : "off"),
+                    "Kembali"
+            };
         }
         return MAIN;
     }
@@ -122,15 +127,18 @@ public class TitleLayer implements Disposable {
             do {
                 index = (index + items.length - 1) % items.length;
             } while (!enabled(index));
+            game.audio.playSfx("pindah");
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
             do {
                 index = (index + 1) % items.length;
             } while (!enabled(index));
+            game.audio.playSfx("pindah");
         }
         boolean ok = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.Z);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.BACKSPACE)) {
             if (settings) {
+                game.audio.playSfx("batal");
                 settings = false;
                 index = 2;
             } else if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
@@ -146,7 +154,12 @@ public class TitleLayer implements Disposable {
         if (settings) {
             if (index == 0) {
                 game.toggleCameraEffects();
+                game.audio.playSfx("pilih");
+            } else if (index == 1) {
+                game.audio.toggleEnabled();
+                game.audio.playSfx("pilih");
             } else {
+                game.audio.playSfx("batal");
                 settings = false;
                 index = 2;
             }
@@ -154,9 +167,11 @@ public class TitleLayer implements Disposable {
         }
         switch (index) {
             case 0:
+                game.audio.playSfx("mulai");
                 leave(game::startNewGame);
                 break;
             case 2:
+                game.audio.playSfx("pilih");
                 settings = true;
                 index = 0;
                 break;
@@ -255,7 +270,6 @@ public class TitleLayer implements Disposable {
         String hint = "Panah pilih   Enter pakai" + (settings ? "   Backspace kembali" : "   ESC keluar");
         layout.setText(font, hint);
         font.draw(batch, hint, Math.round(cx - layout.width / 2f), 14);
-        font.draw(batch, "prototipe", 6, 14);
 
         // fade out to black when leaving
         float fade = leaving < 0 ? 0f : Math.min(1f, leaving / 0.6f);

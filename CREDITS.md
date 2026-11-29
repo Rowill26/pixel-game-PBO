@@ -13,7 +13,7 @@ Catatan sumber dan lisensi semua asset yang dipakai di game. Setiap asset pihak 
 
 | Asset | Pembuat | Sumber | Lisensi |
 |---|---|---|---|
-| Sprite karakter, efek, UI, background | Kelompok (dibantu Codixel) | - | Milik kelompok |
+| Sprite karakter, efek, UI, background | Kelompok (dibantu Skills GitHub Codixel dan Gemini) | - | Milik kelompok |
 
 ## Font
 

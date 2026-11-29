@@ -19,6 +19,20 @@ public class TasPusaka {
 
     private final Map<Pusaka, Integer> isi = new HashMap<>();
 
+    public TasPusaka() {
+    }
+
+    /** Membuat salinan independen dari tas lain (mis. untuk memulihkan isi tas saat mengulang setelah kalah). */
+    public TasPusaka(TasPusaka asal) {
+        Objects.requireNonNull(asal, "Tas asal tidak boleh null");
+        this.isi.putAll(asal.isi);
+    }
+
+    /** Mengembalikan salinan independen dari tas ini. */
+    public TasPusaka salin() {
+        return new TasPusaka(this);
+    }
+
     public void tambah(Pusaka pusaka, int jumlah) {
         Objects.requireNonNull(pusaka, "Pusaka tidak boleh null");
         if (jumlah <= 0) {

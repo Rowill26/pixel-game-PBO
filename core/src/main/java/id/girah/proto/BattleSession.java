@@ -95,6 +95,9 @@ final class BattleSession implements BattleListener {
 
     // akhir pertarungan
     private StatusBattle result;
+    private boolean resultJinglePlayed;
+    private boolean menuWasOpen;
+    private boolean escConsumed;
     String babadMessage;
 
     /** Satu aksi yang sedang dipertunjukkan. */
@@ -462,13 +465,23 @@ final class BattleSession implements BattleListener {
         return resultTitle() != null ? result : null;
     }
 
+    boolean consumedEsc() {
+        return escConsumed;
+    }
+
     StatusBattle input() {
+        escConsumed = false;
         boolean ok = game.justPressed(Input.Keys.ENTER) || game.justPressed(Input.Keys.Z);
         if (resultTitle() != null) {
-            return ok ? result : null;
+            if (ok) {
+                game.audio.playSfx("pilih");
+                return result;
+            }
+            return null;
         }
         if (ok && battle.getAntreanDialog().adaBaris() && playing == null) {
             lineTimer = LINE_SECONDS;                    // Enter mempercepat narasi
+            game.audio.playSfx("dialog", 0.65f);
         }
         if (!menuOpen()) {
             targets = null;
@@ -478,20 +491,28 @@ final class BattleSession implements BattleListener {
         boolean down = game.justPressed(Input.Keys.DOWN);
         boolean left = game.justPressed(Input.Keys.LEFT);
         boolean right = game.justPressed(Input.Keys.RIGHT);
-        boolean back = game.justPressed(Input.Keys.BACKSPACE) || game.justPressed(Input.Keys.X);
+        boolean esc = game.justPressed(Input.Keys.ESCAPE);
+        boolean back = game.justPressed(Input.Keys.BACKSPACE) || game.justPressed(Input.Keys.X) || esc;
         if (targets != null) {
             if (up || left) {
                 targetIndex = (targetIndex + targets.size() - 1) % targets.size();
+                game.audio.playSfx("pindah");
             }
             if (down || right) {
                 targetIndex = (targetIndex + 1) % targets.size();
+                game.audio.playSfx("pindah");
             }
             if (back) {
+                if (esc) {
+                    escConsumed = true;
+                }
                 targets = null;
-                narration = menuLevel == 1 ? "Pilih pusaka." : "Pilih aksi.";
+                narration = menuLevel == 1 ? "Pilih pusaka. ESC: kembali." : "Pilih aksi.";
+                game.audio.playSfx("batal");
             } else if (ok) {
                 Actor25D t = targets.get(targetIndex % targets.size());
                 targets = null;
+                game.audio.playSfx("pilih");
                 perform(chosenAction, charOf.get(t));
             }
             return null;
@@ -499,14 +520,20 @@ final class BattleSession implements BattleListener {
         int n = menuItems().length;
         if (n > 0 && up) {
             menuIndex = (menuIndex + n - 1) % n;
+            game.audio.playSfx("pindah");
         }
         if (n > 0 && down) {
             menuIndex = (menuIndex + 1) % n;
+            game.audio.playSfx("pindah");
         }
         if (back && menuLevel == 1) {
+            if (esc) {
+                escConsumed = true;
+            }
             menuLevel = 0;
             menuIndex = 2;
             narration = "Pilih aksi.";
+            game.audio.playSfx("batal");
         } else if (ok) {
             choose(menuIndex);
         }
@@ -530,21 +557,23 @@ final class BattleSession implements BattleListener {
     private void choose(int i) {
         if (!menuEnabled(i)) {
             narration = disabledReason(i);
+            game.audio.playSfx("gagal");
             Gdx.app.log("battle", "nonaktif: " + narration);
             return;
         }
+        game.audio.playSfx("pilih");
         KarakterMitos aktor = battle.getAktor();
         if (menuLevel == 1) {
             chosenPusaka = pusakaList.get(i);
             chosenAction = 2;
             openTargets(battle.getSasaranPusaka(chosenPusaka), true,
-                    chosenPusaka.getNama() + ": " + chosenPusaka.getDeskripsi());
+                    chosenPusaka.getNama() + ": " + chosenPusaka.getDeskripsi() + " (ESC: kembali)");
             return;
         }
         switch (i) {
             case 0:
                 chosenAction = 0;
-                openTargets(battle.getSasaranSerang(), false, "Pilih sasaran.");
+                openTargets(battle.getSasaranSerang(), false, "Pilih sasaran. ESC: kembali.");
                 break;
             case 1:
                 chosenAction = 1;
@@ -552,14 +581,14 @@ final class BattleSession implements BattleListener {
                     perform(1, null);
                 } else {
                     openTargets(battle.getSasaranJurus(), aktor.getSasaranJurus() == JenisSasaran.SATU_KAWAN,
-                            aktor.getNamaJurus() + " (" + aktor.getBiayaJurus() + " energi batin): pilih sasaran.");
+                            aktor.getNamaJurus() + " (" + aktor.getBiayaJurus() + " energi): pilih sasaran. ESC: kembali.");
                 }
                 break;
             default:
                 pusakaList = battle.getTasPusaka().getDaftarPusaka();
                 menuLevel = 1;
                 menuIndex = 0;
-                narration = "Pilih pusaka. Backspace: kembali.";
+                narration = "Pilih pusaka. ESC: kembali.";
                 break;
         }
     }
@@ -617,6 +646,7 @@ final class BattleSession implements BattleListener {
             menuIndex = 0;
         } catch (EnergiBatinHabisException e) {
             narration = e.getMessage();              // giliran TIDAK habis: menu tetap terbuka
+            game.audio.playSfx("gagal");
             Gdx.app.log("battle", "energi habis: " + narration);
         }
     }
@@ -665,6 +695,15 @@ final class BattleSession implements BattleListener {
         // panduan bagian 6: izinkan AI bertindak hanya saat layar diam
         if (battle.getStatus() == StatusBattle.GILIRAN_MUSUH && !busy()) {
             ai.izinkanBertindak();
+        }
+        boolean openNow = menuOpen();
+        if (openNow && !menuWasOpen) {
+            game.audio.playSfx("giliran", 0.8f);
+        }
+        menuWasOpen = openNow;
+        if (resultTitle() != null && !resultJinglePlayed) {
+            resultJinglePlayed = true;
+            game.audio.playJingle(result == StatusBattle.MENANG ? "menang" : "kalah");
         }
     }
 
@@ -722,8 +761,10 @@ final class BattleSession implements BattleListener {
             }
         });
         if (h.getJenis() == JenisAksi.PUSAKA && p.target != null) {
-            game.effects.play(h.getNamaAksi().equals("Tirta Suci") ? "ramuan_penawar" : "doa_ratna",
+            boolean tirta = h.getNamaAksi().equals("Tirta Suci");
+            game.effects.play(tirta ? "ramuan_penawar" : "doa_ratna",
                     p.target.footX(), p.target.y, 0.15f);
+            game.audio.playSfx(tirta ? "tirta-suci" : "kembang-kantil");
         }
         playing = p;
         linesThisAction = 0;
@@ -756,6 +797,7 @@ final class BattleSession implements BattleListener {
             if (p.anim != null) {
                 p.actor.play(p.anim);
             }
+            playActionSfx(p);
         }
         if (!p.areaFxStarted && p.t >= 0.1f) {
             p.areaFxStarted = true;
@@ -770,9 +812,83 @@ final class BattleSession implements BattleListener {
             p.actor.offsetY = 0f;
             for (Actor25D f : p.fallers) {
                 f.play("gugur");
+                playFallSfx(f);
             }
             checkTransform(p);
             playing = null;
+        }
+    }
+
+    /** Efek suara serangan dasar (S1-S7) atau jurus (U1-U8) sesuai tokoh dan wujudnya. */
+    private void playActionSfx(Playing p) {
+        if (p.h.getJenis() == JenisAksi.SERANG) {
+            switch (p.actor.sprite) {
+                case "pendekar":
+                    game.audio.playSfx("tebas-keris");
+                    break;
+                case "juru_mantra":
+                case "pemimpin_pengikut":
+                    game.audio.playSfx("pukul-tongkat");
+                    break;
+                case "peramu":
+                    game.audio.playSfx("lempar");
+                    break;
+                case "pengintai":
+                    game.audio.playSfx("tikam");
+                    break;
+                case "leak":
+                case "calon_arang_ritual":
+                    game.audio.playSfx("cakar");
+                    break;
+                case "pengikut":
+                    game.audio.playSfx("golok");
+                    break;
+                case "calon_arang":
+                    game.audio.playSfx("asap-dupa");
+                    break;
+                default:
+                    break;
+            }
+        } else if (p.h.getJenis() == JenisAksi.JURUS) {
+            switch (p.h.getAktor().getIdSprite()) {
+                case "pendekar":
+                    game.audio.playSfx("tebasan-keris-pusaka");
+                    break;
+                case "juru_mantra":
+                    game.audio.playSfx("mantra-lingkar-suci");
+                    break;
+                case "peramu":
+                    game.audio.playSfx("ramuan-penawar");
+                    break;
+                case "pengintai":
+                    game.audio.playSfx("langkah-bayangan");
+                    break;
+                case "leak":
+                    game.audio.playSfx("jerat-kabut");
+                    break;
+                case "pengikut":
+                    game.audio.playSfx("asap-wabah");
+                    break;
+                case "pemimpin_pengikut":
+                    game.audio.playSfx("kutukan-kabut-ungu");
+                    break;
+                case "calon_arang":
+                case "sumber_ritual":
+                    game.audio.playSfx("sebar-wabah");
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private void playFallSfx(Actor25D f) {
+        if ("leak".equals(f.sprite)) {
+            game.audio.playSfx("leak-lenyap");
+        } else if ("sumber_ritual".equals(f.sprite)) {
+            game.audio.playSfx("ritual-runtuh");
+        } else {
+            game.audio.playSfx("gugur");
         }
     }
 
@@ -859,6 +975,9 @@ final class BattleSession implements BattleListener {
         String fx = hitEffect(p);
         boolean big = p.h.getJenis() == JenisAksi.JURUS;
         float dir = p.target != null && p.actor.x > p.target.x ? -1f : 1f;
+        boolean anyDamage = false;
+        boolean anyHumanHurt = false;
+        boolean anyHeal = false;
         for (PerubahanStatus c : p.h.getPerubahan()) {
             Actor25D a = actorOf.get(c.getKarakter());
             if (a == null) {
@@ -875,6 +994,10 @@ final class BattleSession implements BattleListener {
             float hx = a.footX();
             float hy = a.y + a.height() * 0.45f;
             if (c.getKerusakan() > 0) {
+                anyDamage = true;
+                if (!"leak".equals(a.sprite) && !"sumber_ritual".equals(a.sprite)) {
+                    anyHumanHurt = true;
+                }
                 a.flash = 1f;
                 a.knock = 7f * dir;
                 a.play("terluka");
@@ -890,15 +1013,26 @@ final class BattleSession implements BattleListener {
                 game.popup(hx, hy + 30f, "-" + c.getKerusakan());
             }
             if (c.getPemulihanNyawa() > 0) {
+                anyHeal = true;
                 game.particles.burst(hx, hy, 16, 0.6f, 1f, 0.6f, 50f);
                 game.popup(hx, hy + 30f, "+" + c.getPemulihanNyawa());
             }
             if (c.getPerubahanEnergiBatin() > 0) {
+                anyHeal = true;
                 game.popup(hx, hy + 42f, "+" + c.getPerubahanEnergiBatin() + " energi");
             }
             if (c.isGugur()) {
                 p.fallers.add(a);
             }
+        }
+        if (anyDamage) {
+            game.audio.playSfx("kena", 1.0f);
+        }
+        if (anyHumanHurt) {
+            game.audio.playSfx("terluka", 0.9f);
+        }
+        if (anyHeal) {
+            game.audio.playSfx("pulih", 0.95f);
         }
         if (!p.h.getYangGugur().isEmpty() || big) {
             game.hitStop(big ? 0.12f : 0.07f);
@@ -928,6 +1062,7 @@ final class BattleSession implements BattleListener {
             }
             transforming = a;
             transformLeft = a.play("gugur") + 0.6f;   // klip "gugur" wujud manusia = awal berubah wujud
+            game.audio.playSfx("berubah-wujud");
             Gdx.app.log("battle", k.getNama() + " mulai berubah wujud (frame " + Gdx.graphics.getFrameId() + ")");
             return;
         }

@@ -16,12 +16,14 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import id.girah.cerita.BarisDialog;
+import id.girah.cerita.Ending;
 import id.girah.cerita.Naskah;
 import id.girah.cerita.NaskahTidakValidException;
 import id.girah.cerita.NilaiCerita;
 import id.girah.cerita.OpsiPilihan;
 import id.girah.cerita.PembacaNaskah;
 import id.girah.cerita.PemutarNaskah;
+import id.girah.cerita.PenentuEnding;
 import id.girah.cerita.StatusCerita;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -72,6 +74,7 @@ public class StoryLayer implements Disposable {
     private final List<Texture> owned = new ArrayList<>();
 
     private String title = "";
+    private String lastChapterTitle = "";
     private String mission = "";
     /** Naskah yang sedang berjalan (back end), atau {@code null}. */
     private PemutarNaskah player;
@@ -132,6 +135,11 @@ public class StoryLayer implements Disposable {
         }
         title = naskah.getJudul() == null ? "" : naskah.getJudul();
         mission = naskah.getMisi() == null ? "" : naskah.getMisi();
+        playStoryBgm(script, naskah.getArena());
+        if (!title.isEmpty() && !title.equals(lastChapterTitle)) {
+            game.audio.playSfx("judul-babak");
+            lastChapterTitle = title;
+        }
         player = new PemutarNaskah(naskah, game.storyStatus());
         speaker = null;
         toast = "";
@@ -139,6 +147,36 @@ public class StoryLayer implements Disposable {
         active = true;
         Gdx.app.log("cerita", "mulai: " + script);
         show();
+    }
+
+    private void playStoryBgm(String script, String arenaKey) {
+        if ("babak5_akhir".equals(script) || "epilog".equals(script)) {
+            Ending ending = PenentuEnding.tentukan(game.storyStatus());
+            game.audio.playBgm(ending == Ending.AKHIR_TRAGIS ? "ending-tragis" : "ending-pulih");
+        } else if ("balai_daha".equals(arenaKey)) {
+            game.audio.playBgm("istana");
+        } else {
+            game.audio.playBgm("cerita");
+        }
+    }
+
+    /** Memutar efek suara adegan (kentongan, tabuhan, warga berlari) saat baris narasi yang sesuai muncul. */
+    private void triggerSceneCue(BarisDialog b) {
+        if (b == null || !b.isNarator() || b.getTeks() == null) {
+            return;
+        }
+        String teks = b.getTeks().toLowerCase();
+        if (teks.contains("kentongan")) {
+            game.audio.playSfx("kentongan");
+            if (teks.contains("tabuhan")) {
+                game.after(1.1f, () -> game.audio.playSfx("tabuhan"));
+            }
+        } else if (teks.contains("tabuhan")) {
+            game.audio.playSfx("tabuhan");
+        }
+        if (teks.contains("warga berlari")) {
+            game.audio.playSfx("warga-berlari");
+        }
     }
 
     /** Menyiapkan langkah sekarang dari pemutar: baris dialog atau pilihan; selesai -> "then". */
@@ -159,6 +197,7 @@ public class StoryLayer implements Disposable {
             portraitIn = 0f;                    // a new speaker slides in
         }
         speaker = b;
+        triggerSceneCue(b);
     }
 
     private void end() {
@@ -192,11 +231,14 @@ public class StoryLayer implements Disposable {
         if (options != null) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
                 choice = (choice + options.size() - 1) % options.size();
+                game.audio.playSfx("pindah");
             }
             if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
                 choice = (choice + 1) % options.size();
+                game.audio.playSfx("pindah");
             }
             if (ok) {
+                game.audio.playSfx("pilih");
                 choose(choice);
             }
             return;
@@ -205,6 +247,7 @@ public class StoryLayer implements Disposable {
             if (typed < speaker.getTeks().length()) {
                 typed = speaker.getTeks().length();        // first press finishes the line
             } else {
+                game.audio.playSfx("dialog", 0.7f);
                 player.lanjut();
                 show();
             }
@@ -369,8 +412,14 @@ public class StoryLayer implements Disposable {
         float titleW = textW(font, title) + SLANT + 14;
         float missionW = textW(font, mission) + SLANT + 14;
         float missionX = W - missionW - SLANT - 8;
-        float nameW = textW(big, name) + SLANT + 16;
+        float nameW = textW(big, name) + SLANT + 22;
         float toastW = toastLeft > 0f ? textW(font, toast) + SLANT + 14 : 0f;
+        float optW = 210f;
+        if (options != null) {
+            for (OpsiPilihan o : options) {
+                optW = Math.max(optW, textW(font, o.getTeks()) + SLANT + 26);
+            }
+        }
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         if (!title.isEmpty()) {
@@ -399,15 +448,16 @@ public class StoryLayer implements Disposable {
         shapes.end();
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         if (!narrator) {
-            slantRect(bx + 14, 64, nameW + 4, 24, INK);
-            slantRect(bx + 16, 66, nameW, 20, GOLD);
+            slantRect(bx + 14, 67, nameW + 4, 28, INK);
+            slantRect(bx + 16, 69, nameW, 24, GOLD);
         }
         if (options != null) {
             for (int i = 0; i < options.size(); i++) {
-                float cy = 100 + (options.size() - 1 - i) * 22;
+                float cy = 104 + (options.size() - 1 - i) * 22;
                 boolean sel = i == choice;
-                slantRect(W - 232 - (sel ? 8 : 0), cy - 2, 214, 20, INK);
-                slantRect(W - 230 - (sel ? 8 : 0), cy, 210, 16, sel ? GOLD : PANEL);
+                float ox = W - optW - 20 - (sel ? 8 : 0);
+                slantRect(ox - 2, cy - 2, optW + 4, 20, INK);
+                slantRect(ox, cy, optW, 16, sel ? GOLD : PANEL);
             }
         }
         shapes.end();
@@ -427,21 +477,22 @@ public class StoryLayer implements Disposable {
         }
         if (!narrator) {
             big.setColor(INK);
-            big.draw(batch, name, bx + 16 + SLANT / 2f + 8, centreY(big, 66, 20));
+            big.draw(batch, name, bx + 16 + SLANT / 2f + 10, centreY(big, 69, 24) + 1);
         }
         String text = speaker == null ? "" : speaker.getTeks();
         int n = options != null ? text.length() : Math.min(text.length(), (int) typed);
         font.setColor(narrator ? NARRATOR : TEXT);
-        font.draw(batch, text.substring(0, n), bx + 20, 58, bw - 40, Align.left, true);
+        font.draw(batch, text.substring(0, n), bx + 20, 56, bw - 40, Align.left, true);
         if (options == null && n >= text.length() && ((int) (game.clock() * 2.5f)) % 2 == 0) {
             batch.draw(arrow, bx + bw - 14, 12);
         }
         if (options != null) {
             for (int i = 0; i < options.size(); i++) {
-                float cy = 100 + (options.size() - 1 - i) * 22;
+                float cy = 104 + (options.size() - 1 - i) * 22;
                 boolean sel = i == choice;
+                float ox = W - optW - 20 - (sel ? 8 : 0);
                 font.setColor(sel ? INK : TEXT);
-                font.draw(batch, options.get(i).getTeks(), W - 230 - (sel ? 8 : 0) + SLANT / 2f + 10,
+                font.draw(batch, options.get(i).getTeks(), ox + SLANT / 2f + 10,
                         centreY(font, cy, 16));
             }
         }

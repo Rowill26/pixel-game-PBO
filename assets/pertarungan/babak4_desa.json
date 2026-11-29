@@ -1,5 +1,5 @@
 {
-  "arena": "girah",
+  "arena": "girah_battle",
   "musuh": [
     {"jenis": "leak", "nama": "Leak"},
     {"jenis": "pengikut", "nama": "Pengikut"},
