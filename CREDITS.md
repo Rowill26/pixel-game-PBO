@@ -25,7 +25,7 @@ Catatan sumber dan lisensi semua asset yang dipakai di game. Setiap asset pihak 
 
 | Asset | Pembuat | Sumber | Lisensi |
 |---|---|---|---|
-| (belum ada) | | | |
+| Musik latar (BGM), jingle, suara suasana (ambience), dan efek suara (SFX) — 48 file di `assets/audio/` | Kelompok (dihasilkan dengan bantuan AI dan diolah ulang untuk kebutuhan game) | - | Milik kelompok |
 
 ## Alat
 
