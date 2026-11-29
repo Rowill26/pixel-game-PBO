@@ -162,8 +162,8 @@
       "id": "sumber_ritual",
       "name": "Sumber Ritual",
       "sprite": "sumber_ritual",
-      "x": 84,
-      "y": 252,
+      "x": 232,
+      "y": 266,
       "side": "girah"
     },
     {
@@ -206,8 +206,8 @@
       "id": "ratna",
       "name": "Ratna",
       "sprite": "ratna",
-      "x": 506,
-      "y": 262,
+      "x": 502,
+      "y": 282,
       "side": "sekutu"
     },
     {

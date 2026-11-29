@@ -55,7 +55,7 @@ Dari dokumen alur cerita dan brief arah visual (bagian E). Perlu diputuskan **ma
 | No | Kebutuhan | Kondisi sekarang | Asset yang menunggu | Prioritas | Status |
 |---|---|---|---|---|---|
 | D1 | Musuh **Pengikut** dan **Pemimpin Pengikut** (Babak 1, 4, 5) | Belum ada kelas (baru disebut di komentar `StrategiMusuh`) | Sprite pengikut, pemimpin pengikut | 🟠 Penting | Selesai (Rowill26, 2026-11-23, `4c4da8c`) |
-| D2 | **Ratna** dan **Mpu Bharadah** di arena Babak 5 (dilindungi / membantu) | Belum ada kelas | Sprite battle Ratna, Bharadah | 🟠 Penting | Usulan |
+| D2 | **Ratna** dan **Mpu Bharadah** di arena Babak 5 (dilindungi / membantu) | Belum ada kelas | Sprite battle Ratna, Bharadah | 🟠 Penting | Selesai versi sederhana (2026-11-29: aktif membantu tiap ronde di `BattleSession` — Lingkar Perlindungan & Doa Ratna) |
 | D3 | **Sumber ritual** yang dihancurkan sebelum batas giliran habis (fase 3) | Ada `batasRonde` + `WAKTU_HABIS`, tetapi belum ada target "sumber ritual" | Sprite sumber ritual (utuh/retak/hancur) | 🟠 Penting | Selesai (Rowill26, 2026-11-25): `SumberRitual`, sprite sementara |
 | D4 | **Calon Arang berganti wujud** (manusia → wujud ritual) di fase 2 | `CalonArang` hanya satu wujud; `isNyawaRendah()` bisa dipakai sebagai pemicu | Sprite wujud ritual + animasi berubah wujud | 🟠 Penting | Selesai (front end `nextForm`, sudah ada) |
 | D5 | **Kabut mengurangi akurasi** (fase 1) dan **kerusakan berkala** (fase 3) | Belum ada | Lapisan kabut, efek kerusakan berkala | 🟢 Saran | Tidak dikerjakan (opsional; kerusakan berkala lewat Denyut Ritual) |

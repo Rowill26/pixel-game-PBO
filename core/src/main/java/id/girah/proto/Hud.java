@@ -384,31 +384,106 @@ public class Hud implements Disposable {
         font.draw(batch, hint, (W - layout.width) / 2f, y + 16);
     }
 
+    /** Menggambar satu lencana tombol (keycap frame) dan mengembalikan posisi x setelahnya. */
+    private float drawKeyBadge(SpriteBatch batch, String key, float x, float baselineY) {
+        layout.setText(font, key);
+        float bw = layout.width + 6f;
+        float bh = 11f;
+        float by = baselineY - 9f;
+        // 1px gold border + dark keycap fill
+        batch.setColor(GOLD_D);
+        batch.draw(white, x, by, bw, bh);
+        batch.setColor(BAR_BG);
+        batch.draw(white, x + 1f, by + 1f, bw - 2f, bh - 2f);
+        batch.setColor(Color.WHITE);
+        font.setColor(GOLD);
+        font.draw(batch, key, x + 3f, baselineY);
+        return x + bw;
+    }
+
+    /** Menggambar pasangan [Tombol] + keterangan (dengan warna khusus untuk status ON/off). */
+    private void drawKeyEntry(SpriteBatch batch, String key, String desc, Boolean toggle, float x, float y) {
+        float nx = drawKeyBadge(batch, key, x, y) + 4f;
+        font.setColor(TEXT);
+        font.draw(batch, desc, nx, y);
+        if (toggle != null) {
+            layout.setText(font, desc);
+            font.setColor(toggle ? HEAL : DIM);
+            font.draw(batch, onOff(toggle), nx + layout.width + 3f, y);
+        }
+    }
+
     private void drawHelp(SpriteBatch batch, PostProcessor.Settings fx, CameraRig rig) {
         boolean real = game.session != null;
-        String[] help = {
-                "Panah: pilih   Enter/Z: pakai   ESC/Backspace: batal",
-                real ? "Enter juga mempercepat narasi" : "SPASI serang cepat   J mantra   K jurus Pendekar",
-                real ? "C contoh layar cerita   M suara " + onOff(game.audio.isEnabled()) : "X diserang   G gugur   E pamer   M suara " + onOff(game.audio.isEnabled()),
-                "T siang/malam   1/2 arena   P screenshot   H HUD",
-                "F1 normal " + onOff(game.useNormals) + "   F2 blur " + onOff(fx.dof) + "   F3 bloom " + onOff(fx.bloom),
-                "F4 kamera " + onOff(rig.enabled) + "   F5 grading " + onOff(fx.grade) + "   F6 bayangan " + onOff(game.useShadows),
-                "FPS " + Gdx.graphics.getFramesPerSecond() + "   F12 tutup   ESC keluar",
-        };
-        float maxW = 0f;
-        for (String line : help) {
-            layout.setText(font, line);
-            if (layout.width > maxW) {
-                maxW = layout.width;
-            }
+        float w = 316f;
+        float rowH = 14f;
+        int rows = 7;
+        float h = 24f + rows * rowH + 8f;
+        float x = W - w - 6f;
+        float y = H - 30f - h;                // di bawah baris Giliran agar ikon urutan tetap terlihat
+        panel.draw(batch, x, y, w, h);
+
+        // Judul & garis pemisah tipis
+        float topY = y + h - 8f;
+        font.setColor(GOLD);
+        font.draw(batch, "BANTUAN KONTROL", x + 9f, topY);
+        String fps = "FPS " + Gdx.graphics.getFramesPerSecond();
+        layout.setText(font, fps);
+        font.setColor(DIM);
+        font.draw(batch, fps, x + w - layout.width - 9f, topY);
+        batch.setColor(GOLD_D.r, GOLD_D.g, GOLD_D.b, 0.55f);
+        batch.draw(white, x + 8f, topY - 11f, w - 16f, 1f);
+        batch.setColor(Color.WHITE);
+
+        float col1 = x + 9f;
+        float col2 = x + 162f;
+        float c1 = x + 9f;
+        float c2 = x + 112f;
+        float c3 = x + 214f;
+        float ry = topY - 16f;
+
+        // Baris 1–2: Kontrol utama
+        drawKeyEntry(batch, "Panah", "Pilih", null, col1, ry);
+        drawKeyEntry(batch, "Enter/Z", real ? "Pakai / cepat" : "Pakai", null, col2, ry);
+        ry -= rowH;
+        drawKeyEntry(batch, "ESC/Bksp", "Kembali", null, col1, ry);
+        drawKeyEntry(batch, "M", "Suara", game.audio.isEnabled(), col2, ry);
+        ry -= rowH;
+
+        // Baris 3–4: Pintasan & mode
+        if (real) {
+            drawKeyEntry(batch, "T", "Siang/malam", null, col1, ry);
+            drawKeyEntry(batch, "1/2", "Ganti arena", null, col2, ry);
+            ry -= rowH;
+            drawKeyEntry(batch, "P", "Screenshot", null, col1, ry);
+            drawKeyEntry(batch, "H", "HUD", visible, col2, ry);
+        } else {
+            drawKeyEntry(batch, "SPASI/J/K", "Aksi pamer", null, col1, ry);
+            drawKeyEntry(batch, "X/G/E", "Uji animasi", null, col2, ry);
+            ry -= rowH;
+            drawKeyEntry(batch, "T / 1-2", "Waktu/arena", null, col1, ry);
+            drawKeyEntry(batch, "P / H", "Foto / HUD", null, col2, ry);
         }
-        float w = Math.min(W - 8f, maxW + 18f);
-        float h = 14 + help.length * 11;
-        panel.draw(batch, W - w - 4, H - h - 4, w, h);
-        font.setColor(MUTED);
-        for (int i = 0; i < help.length; i++) {
-            font.draw(batch, help[i], W - w + 5, H - 12 - i * 11);
-        }
+        ry -= rowH + 2f;
+
+        // Garis pemisah bagian efek 2.5D
+        batch.setColor(GOLD_D.r, GOLD_D.g, GOLD_D.b, 0.35f);
+        batch.draw(white, x + 8f, ry + 4f, w - 16f, 1f);
+        batch.setColor(Color.WHITE);
+
+        // Baris 5–6: Efek 2.5D (3 kolom sejajar)
+        drawKeyEntry(batch, "F1", "Normal", game.useNormals, c1, ry);
+        drawKeyEntry(batch, "F2", "Blur", fx.dof, c2, ry);
+        drawKeyEntry(batch, "F3", "Bloom", fx.bloom, c3, ry);
+        ry -= rowH;
+        drawKeyEntry(batch, "F4", "Kamera", rig.enabled, c1, ry);
+        drawKeyEntry(batch, "F5", "Grade", fx.grade, c2, ry);
+        drawKeyEntry(batch, "F6", "Bayang", game.useShadows, c3, ry);
+        ry -= rowH;
+
+        // Baris 7: Penutup
+        drawKeyEntry(batch, "F12", "Tutup bantuan", null, col1, ry);
+        drawKeyEntry(batch, "ESC", "Keluar game", null, col2, ry);
     }
 
     private void bar(SpriteBatch batch, float x, float y, float w, float h, float frac, Color light, Color dark) {

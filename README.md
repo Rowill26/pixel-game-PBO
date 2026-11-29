@@ -115,9 +115,9 @@ pixel-game-PBO/
 
 | Nama | NIM | Peran |
 |---|---|---|
-| *(Isi nama anggota 1)* | *(NIM)* | Back End / Logika PBO (`Rowill26`) |
-| *Syifa Kaila Putri* | *L0125068* | Front End / Aset Visual & Back End |
-| *(Isi nama anggota 3)* | *(NIM)* | Cerita & Audio |
+| *(Rolland William Yohanes George)* | *(L0125068)* | Back End / Logika PBO (`Rowill26`) |
+| *Syifa Kaila Putri* | *L0125068* | Front End / Aset Visual & Back End (`seasaltlatte`) |
+| *(Khalisah Nur Ihsaniyah)* | *(L0125048)* | Alur Cerita & Audio |
 
 ---
 

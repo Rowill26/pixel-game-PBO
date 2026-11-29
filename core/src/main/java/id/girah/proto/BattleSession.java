@@ -73,6 +73,9 @@ final class BattleSession implements BattleListener {
     /** Bos yang sedang berubah wujud (Calon Arang), dan sisa waktu sampai wujud barunya muncul. */
     private Actor25D transforming;
     private float transformLeft;
+    /** Bantuan sekutu (Ratna / Mpu Bharadah) di awal ronde baru Babak 5 (catatan D2). */
+    private int pendingAllyRound;
+    private float allyLeft;
 
     // narasi
     private float lineTimer = LINE_SECONDS;
@@ -306,6 +309,13 @@ final class BattleSession implements BattleListener {
     }
 
     @Override
+    public void onRondeBaru(int ronde) {
+        if (ronde >= 2 && hasAllies()) {
+            pendingAllyRound = ronde;
+        }
+    }
+
+    @Override
     public void onBattleSelesai(StatusBattle hasil) {
         result = hasil;
         try {
@@ -328,8 +338,8 @@ final class BattleSession implements BattleListener {
     }
 
     boolean busy() {
-        return playing != null || !queue.isEmpty() || transforming != null
-                || battle.getAntreanDialog().adaBaris() || lineTimer < 0.35f;
+        return playing != null || !queue.isEmpty() || transforming != null || allyLeft > 0f
+                || pendingAllyRound > 0 || battle.getAntreanDialog().adaBaris() || lineTimer < 0.35f;
     }
 
     boolean menuOpen() {
@@ -681,8 +691,15 @@ final class BattleSession implements BattleListener {
 
     void update(float dt) {
         autoPlay(dt);
-        if (playing == null && transforming == null && !queue.isEmpty()) {
+        if (allyLeft > 0f) {
+            allyLeft = Math.max(0f, allyLeft - dt);
+        }
+        if (playing == null && transforming == null && allyLeft <= 0f && !queue.isEmpty()) {
             start(queue.poll());
+        } else if (playing == null && transforming == null && allyLeft <= 0f && queue.isEmpty()
+                && pendingAllyRound > 0 && !battle.getStatus().isSelesai()) {
+            triggerAllySupport(pendingAllyRound);
+            pendingAllyRound = 0;
         }
         if (playing != null) {
             advance(playing, dt);
@@ -1101,5 +1118,80 @@ final class BattleSession implements BattleListener {
         narration = k.getNama() + " berubah wujud! Surai putihnya menjuntai sampai tanah.";
         lineTimer = 0f;
         game.onBossTransformed();
+    }
+
+    // ================================================================
+    // Bantuan sekutu di arena Babak 5: Ratna & Mpu Bharadah (catatan D2)
+    // ================================================================
+
+    private boolean hasAllies() {
+        return findAlly("bharadah") != null || findAlly("ratna") != null;
+    }
+
+    private Actor25D findAlly(String spriteKey) {
+        for (Actor25D a : arena.actors) {
+            if ("sekutu".equals(a.side) && spriteKey.equals(a.sprite)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Setiap ronde baru (mulai ronde 2) di arena yang memiliki sekutu, Mpu Bharadah (ronde genap)
+     * memulihkan energi batin dengan Lingkar Perlindungan dan Ratna (ronde ganjil) memulihkan nyawa
+     * pengelana yang terluka dengan Doa Ratna.
+     */
+    private void triggerAllySupport(int ronde) {
+        Actor25D bharadah = findAlly("bharadah");
+        Actor25D ratna = findAlly("ratna");
+        boolean useBharadah = (ronde % 2 == 0 && bharadah != null) || ratna == null;
+        Actor25D helper = useBharadah ? bharadah : ratna;
+        if (helper == null) {
+            return;
+        }
+        List<KarakterMitos> living = new ArrayList<>();
+        for (KarakterMitos k : battle.getKelompok()) {
+            if (k.isHidup()) {
+                living.add(k);
+            }
+        }
+        if (living.isEmpty()) {
+            return;
+        }
+        float[] c = centroid(living);
+        helper.play("jurus");
+        if (useBharadah) {
+            game.effects.play("lingkar_perlindungan", c[0], c[1], 0.1f);
+            game.audio.playSfx("mantra-lingkar-suci", 0.7f);
+            for (KarakterMitos k : living) {
+                int gain = k.pulihkanEnergiBatin(10);
+                Actor25D a = actorOf.get(k);
+                if (a != null && gain > 0) {
+                    a.energi = k.getEnergiBatin();
+                    a.syncBars();
+                    game.particles.burst(a.footX(), a.y + a.height() * 0.45f, 12, 0.45f, 0.75f, 1f, 45f);
+                    game.popup(a.footX(), a.y + a.height() * 0.45f + 30f, "+" + gain + " energi");
+                }
+            }
+            narration = "Mpu Bharadah merapal Lingkar Perlindungan! Energi batin para pengelana pulih.";
+        } else {
+            game.effects.play("doa_ratna", c[0], c[1], 0.1f);
+            game.audio.playSfx("pulih", 0.9f);
+            for (KarakterMitos k : living) {
+                int heal = k.sembuhkan(15);
+                Actor25D a = actorOf.get(k);
+                if (a != null && heal > 0) {
+                    a.nyawa = k.getNyawa();
+                    a.syncBars();
+                    game.particles.burst(a.footX(), a.y + a.height() * 0.45f, 14, 0.6f, 1f, 0.6f, 45f);
+                    game.popup(a.footX(), a.y + a.height() * 0.45f + 30f, "+" + heal);
+                }
+            }
+            narration = "Ratna Manggali memanjatkan doa lembut... luka para pengelana berangsur pulih.";
+        }
+        lineTimer = 0f;
+        allyLeft = 1.15f;
+        Gdx.app.log("battle", "sekutu ronde " + ronde + ": " + helper.name);
     }
 }
