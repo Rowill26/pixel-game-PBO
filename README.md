@@ -16,6 +16,7 @@ Game RPG naratif **turn-based** bergaya **pixel art 2.5D** yang dibuat untuk pro
 - **AI Musuh Asinkron:** berjalan pada thread terpisah (`PengendaliMusuh`) dan menunggu animasi serta narasi selesai sebelum bertindak.
 - **Visual Pixel Art 2.5D:** lapisan *parallax*, pencahayaan dinamis dengan *normal map*, bayangan jatuh, *bloom*, *depth-of-field blur*, *color grading*, dan sistem partikel.
 - **Audio Lengkap (48 file):** musik latar gamelan/ambient (BGM), suara suasana (*ambience*) per lokasi, jingle menang/kalah, efek suara serangan, jurus, pusaka, UI, dan adegan cerita.
+- **Simpan & Lanjut Progres:** progres cerita, status kepercayaan, dan isi `TasPusaka` disimpan otomatis ke `assets/save/progres.json` (`PenyimpanProgres`) dan dapat dilanjutkan lewat tombol **Lanjut** di layar judul.
 - **Ekspor Babad Pertarungan:** catatan jalannya pertarungan otomatis diekspor ke `assets/babad/babad_<tanggal>_<jam>.txt`.
 
 ---
@@ -30,7 +31,7 @@ Game RPG naratif **turn-based** bergaya **pixel art 2.5D** yang dibuat untuk pro
 | **Custom Exception** | `EnergiBatinHabisException`, `NaskahTidakValidException`, `PertarunganTidakValidException`. |
 | **Enum** | `Faksi`, `JarakAksi`, `JenisSasaran`, `JenisAksi`, `StatusBattle`, `NilaiCerita`, `PenandaCerita`, `Ending`. |
 | **Multithreading** | `PengendaliMusuh` menjalankan perhitungan AI di thread terpisah lalu mengirim aksi ke render thread melalui `Gdx.app::postRunnable`. |
-| **File I/O & Data-Driven** | `BabadExporter` (ekspor log `.txt`), `PembacaNaskah` & `PembacaPertarungan` (membaca alur cerita dan pertarungan dari JSON di `assets/`). |
+| **File I/O & Data-Driven** | `BabadExporter` (ekspor log `.txt`), `PenyimpanProgres` (simpan/muat progres `.json`), `PembacaNaskah` & `PembacaPertarungan` (membaca alur cerita dan pertarungan dari JSON di `assets/`). |
 | **Unit & Integration Testing** | 25 kelas test JUnit 5 (`core/src/test/java`) termasuk simulasi penuh alur Babak 1–5 dan validasi seluruh aset cerita. |
 
 ---
@@ -93,7 +94,7 @@ pixel-game-PBO/
 ├── assets/                     Aset final game (working directory lwjgl3:run)
 │   ├── arena/                  Latar 2.5D (balai_daha, tapak_wangi, girah, girah_battle, hutan, pemakaman)
 │   ├── audio/                  48 file audio (bgm/, ambience/, sfx/)
-│   ├── cerita/                 21 file naskah JSON (Babak 1–5, 3 ending, epilog)
+│   ├── cerita/                 19 file naskah JSON (Babak 1–5, 3 ending, epilog)
 │   ├── pertarungan/            6 file rencana pertarungan JSON
 │   ├── potret/                 25 potret dialog (128x192 PNG)
 │   ├── sprites/  fx/  ui/  fonts/  shaders/
