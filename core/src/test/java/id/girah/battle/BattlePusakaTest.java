@@ -1,5 +1,6 @@
 package id.girah.battle;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.karakter.CalonArang;
@@ -62,13 +63,13 @@ class BattlePusakaTest {
     void pusakaYangHabisDitolak() {
         battle.serang(senopati);
         battle.gunakanPusaka(new TirtaSuci(), senopati);    // Tirta Suci habis
-        senopati.terimaSerangan(30);
+        lukai(senopati, 30);
         assertThrows(IllegalStateException.class, () -> battle.gunakanPusaka(new TirtaSuci(), senopati));
     }
 
     @Test
     void musuhTidakBolehMemakaiTas() {
-        senopati.terimaSerangan(30);
+        lukai(senopati, 30);
         assertSame(calonArang, battle.getAktor());
         assertThrows(IllegalStateException.class, () -> battle.gunakanPusaka(new TirtaSuci(), calonArang));
     }

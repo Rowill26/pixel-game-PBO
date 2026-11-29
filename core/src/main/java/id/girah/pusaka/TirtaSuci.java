@@ -1,5 +1,6 @@
 package id.girah.pusaka;
 
+import id.girah.karakter.EfekPemulihan;
 import id.girah.karakter.KarakterMitos;
 
 /** Tirta Suci: air suci yang memulihkan {@value #PEMULIHAN_NYAWA} nyawa. */
@@ -18,7 +19,7 @@ public class TirtaSuci extends Pusaka {
 
     @Override
     public String gunakan(KarakterMitos pengguna, KarakterMitos target) {
-        int pulih = target.sembuhkan(PEMULIHAN_NYAWA);
+        int pulih = target.terimaPemulihan(EfekPemulihan.TIRTA_SUCI);
         StringBuilder narasi = new StringBuilder();
         narasi.append(pengguna.getNama()).append(" memercikkan Tirta Suci kepada ")
               .append(pengguna == target ? "dirinya sendiri" : target.getNama()).append(".\n");

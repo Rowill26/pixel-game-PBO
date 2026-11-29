@@ -1,5 +1,6 @@
 package id.girah.pusaka;
 
+import id.girah.karakter.EfekPemulihan;
 import id.girah.karakter.KarakterMitos;
 
 /** Kembang Kantil: bunga harum yang memulihkan {@value #PEMULIHAN_ENERGI} energi batin. */
@@ -19,7 +20,7 @@ public class KembangKantil extends Pusaka {
 
     @Override
     public String gunakan(KarakterMitos pengguna, KarakterMitos target) {
-        int pulih = target.pulihkanEnergiBatin(PEMULIHAN_ENERGI);
+        int pulih = target.terimaPemulihan(EfekPemulihan.KEMBANG_KANTIL);
         StringBuilder narasi = new StringBuilder();
         narasi.append(pengguna.getNama()).append(" menyelipkan Kembang Kantil ke tangan ")
               .append(pengguna == target ? "sendiri" : target.getNama())

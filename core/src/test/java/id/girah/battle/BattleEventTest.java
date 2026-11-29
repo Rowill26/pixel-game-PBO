@@ -1,5 +1,6 @@
 package id.girah.battle;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.karakter.Balian;
@@ -130,7 +131,7 @@ class BattleEventTest {
     @Test
     @DisplayName("Pukulan terakhir: gugur tercatat, lalu onBattleSelesai tanpa giliran baru")
     void gugurDanSelesai() {
-        leak.terimaSerangan(62);                            // -> nyawa 1
+        lukai(leak, 62);                            // -> nyawa 1
         BattleManager b = new BattleManager(List.of(senopati), List.of(leak));
         b.tambahListener(perekam);
         b.mulai();

@@ -98,4 +98,16 @@ class MakhlukGirahTest {
         assertEquals(narasi.size(), narasi.stream().distinct().count(),
                 "Setiap kelas punya kalimat serangan sendiri");
     }
+
+    @Test
+    void lemahkanUntukUjiHanyaBerlakuPadaBos() {
+        Leak biasa = new Leak("Leak Biasa");
+        biasa.lemahkanUntukUji();
+        assertEquals(biasa.getNyawaMaks(), biasa.getNyawa(), "Musuh biasa tidak ikut dilemahkan");
+
+        calonArang.lemahkanUntukUji();
+        assertTrue(calonArang.isHidup());
+        assertTrue(calonArang.getNyawa() * 100 <= calonArang.getNyawaMaks() * 33,
+                "Nyawa bos harus turun ke <= 33%");
+    }
 }

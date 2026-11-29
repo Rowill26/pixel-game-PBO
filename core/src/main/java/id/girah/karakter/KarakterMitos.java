@@ -145,9 +145,12 @@ public abstract class KarakterMitos {
      * Satu-satunya jalan untuk mengurangi nyawa. Kerusakan minimal 1 jika
      * serangan > 0, dan nyawa tidak turun di bawah 0.
      *
+     * <p>Bersifat {@code protected} agar kode di luar paket {@code id.girah.karakter}
+     * tidak dapat mengurangi nyawa karakter secara langsung.
+     *
      * @return kerusakan yang benar-benar mengurangi nyawa
      */
-    public final int terimaSerangan(int kekuatanSerangan) {
+    protected final int terimaSerangan(int kekuatanSerangan) {
         if (kekuatanSerangan < 0) {
             throw new IllegalArgumentException("Kekuatan serangan tidak boleh negatif");
         }
@@ -160,8 +163,11 @@ public abstract class KarakterMitos {
         return sebenarnya;
     }
 
-    /** Menyembuhkan nyawa, dibatasi maksimum. Karakter yang gugur tidak bisa disembuhkan. */
-    public int sembuhkan(int jumlah) {
+    /**
+     * Menyembuhkan nyawa, dibatasi maksimum. Karakter yang gugur tidak bisa disembuhkan.
+     * Bersifat {@code protected}; pemulihan dari luar paket memakai {@link #terimaPemulihan(EfekPemulihan)}.
+     */
+    protected int sembuhkan(int jumlah) {
         if (jumlah < 0) {
             throw new IllegalArgumentException("Jumlah penyembuhan tidak boleh negatif");
         }
@@ -173,8 +179,11 @@ public abstract class KarakterMitos {
         return pulih;
     }
 
-    /** Memulihkan energi batin, dibatasi maksimum. Karakter yang gugur tidak bisa dipulihkan. */
-    public int pulihkanEnergiBatin(int jumlah) {
+    /**
+     * Memulihkan energi batin, dibatasi maksimum. Karakter yang gugur tidak bisa dipulihkan.
+     * Bersifat {@code protected}; pemulihan dari luar paket memakai {@link #terimaPemulihan(EfekPemulihan)}.
+     */
+    protected int pulihkanEnergiBatin(int jumlah) {
         if (jumlah < 0) {
             throw new IllegalArgumentException("Jumlah pemulihan tidak boleh negatif");
         }
@@ -184,6 +193,22 @@ public abstract class KarakterMitos {
         int pulih = Math.min(jumlah, energiBatinMaks - energiBatin);
         energiBatin += pulih;
         return pulih;
+    }
+
+    /**
+     * Menerapkan efek pemulihan resmi (pusaka atau bantuan sekutu) ke karakter ini.
+     *
+     * @return jumlah nyawa atau energi batin yang benar-benar pulih
+     */
+    public final int terimaPemulihan(EfekPemulihan efek) {
+        Objects.requireNonNull(efek, "Efek pemulihan tidak boleh null");
+        if (efek.getPulihNyawa() > 0) {
+            return sembuhkan(efek.getPulihNyawa());
+        }
+        if (efek.getPulihEnergi() > 0) {
+            return pulihkanEnergiBatin(efek.getPulihEnergi());
+        }
+        return 0;
     }
 
     /** Mengurangi energi batin. Atomik: jika tidak cukup, energi tidak berubah sama sekali. */

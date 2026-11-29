@@ -1,5 +1,6 @@
 package id.girah.battle;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.karakter.Balian;
@@ -99,7 +100,7 @@ class BattleManagerTest {
         @DisplayName("Karakter yang gugur di tengah ronde dilewati dan tidak masuk ronde berikutnya")
         void yangGugurDilewati() {
             Leak lemah = new Leak("Leak Lemah");
-            lemah.terimaSerangan(62);                       // 59 kerusakan -> nyawa 1
+            lukai(lemah, 62);                       // 59 kerusakan -> nyawa 1
             BattleManager b = new BattleManager(List.of(senopati), List.of(lemah, leak));
             b.mulai();                                      // Senopati 10, Leak Lemah 8, Leak Setra 8
 
@@ -216,7 +217,7 @@ class BattleManagerTest {
         void sasaranJurusLawanTidakBerubah() {
             BattleManager b = pertarunganPenuh();
             assertEquals(List.of(leak, calonArang), b.getSasaranJurus());
-            leak.terimaSerangan(1000);
+            lukai(leak, 1000);
             assertEquals(List.of(calonArang), b.getSasaranJurus());
         }
     }
@@ -236,7 +237,7 @@ class BattleManagerTest {
         @Test
         void tidakBolehMenyerangYangSudahGugur() {
             BattleManager b = pertarunganPenuh();
-            leak.terimaSerangan(1000);
+            lukai(leak, 1000);
             assertThrows(IllegalArgumentException.class, () -> b.serang(leak));
             assertEquals(List.of(calonArang), b.getSasaranSerang());
         }
@@ -265,7 +266,7 @@ class BattleManagerTest {
             assertThrows(IllegalArgumentException.class,
                     () -> new BattleManager(List.of(senopati), List.of(leak), -1));
 
-            leak.terimaSerangan(1000);
+            lukai(leak, 1000);
             assertThrows(IllegalArgumentException.class, () -> new BattleManager(List.of(senopati), List.of(leak)));
         }
     }
@@ -277,7 +278,7 @@ class BattleManagerTest {
 
         @Test
         void menang() {
-            leak.terimaSerangan(62);                        // -> nyawa 1
+            lukai(leak, 62);                        // -> nyawa 1
             BattleManager b = new BattleManager(List.of(senopati), List.of(leak));
             Perekam perekam = new Perekam();
             b.tambahListener(perekam);
@@ -294,7 +295,7 @@ class BattleManagerTest {
 
         @Test
         void kalah() {
-            wiku.terimaSerangan(88);                        // 84 kerusakan -> nyawa 1
+            lukai(wiku, 88);                        // 84 kerusakan -> nyawa 1
             BattleManager b = new BattleManager(List.of(wiku), List.of(leak));
             b.mulai();                                      // Wiku 9, Leak 8
 

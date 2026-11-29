@@ -1,5 +1,6 @@
 package id.girah.pusaka;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.karakter.Senopati;
@@ -50,12 +51,12 @@ class TasPusakaTest {
     @DisplayName("Memakai pusaka mengurangi jumlah; yang habis dihapus dari map")
     void gunakanMengurangiLaluMenghapus() {
         tas.tambah(new TirtaSuci(), 2);
-        senopati.terimaSerangan(40);                 // 32 kerusakan, tetap hidup
+        lukai(senopati, 40);                 // 32 kerusakan, tetap hidup
 
         tas.gunakan(new TirtaSuci(), senopati, senopati);
         assertEquals(1, tas.jumlah(new TirtaSuci()));
 
-        senopati.terimaSerangan(40);                 // 32 kerusakan, tetap hidup
+        lukai(senopati, 40);                 // 32 kerusakan, tetap hidup
         tas.gunakan(new TirtaSuci(), senopati, senopati);
         assertFalse(tas.getIsi().containsKey(new TirtaSuci()));
         assertTrue(tas.isKosong());
@@ -63,7 +64,7 @@ class TasPusakaTest {
 
     @Test
     void pusakaYangTidakAdaDitolak() {
-        senopati.terimaSerangan(100);
+        lukai(senopati, 100);
         assertThrows(IllegalStateException.class, () -> tas.gunakan(new TirtaSuci(), senopati, senopati));
     }
 
@@ -92,7 +93,7 @@ class TasPusakaTest {
         tas.tambah(new KembangKantil(), 1);
         TasPusaka cadangan = tas.salin();
 
-        senopati.terimaSerangan(40);
+        lukai(senopati, 40);
         tas.gunakan(new TirtaSuci(), senopati, senopati);
 
         assertEquals(1, tas.jumlah(new TirtaSuci()));

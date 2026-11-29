@@ -5,8 +5,9 @@ build/
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 
-# Hasil ekspor Babad Pertarungan saat game dijalankan
+# Hasil ekspor Babad Pertarungan dan simpanan progres lokal saat game dijalankan
 assets/babad/
+assets/save/
 
 # Editor dan IDE
 .idea/

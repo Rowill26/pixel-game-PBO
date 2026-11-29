@@ -47,6 +47,7 @@ public class TitleLayer implements Disposable {
     private final Texture white;
     private int index;
     private boolean settings;
+    private boolean canContinue;
     private float t;
     /** Fade to black when a choice is made, then the action runs. */
     private float leaving = -1f;
@@ -88,6 +89,7 @@ public class TitleLayer implements Disposable {
     public void open() {
         active = true;
         settings = false;
+        canContinue = game.hasSavedGame();
         index = 0;
         leaving = -1f;
         t = 0f;
@@ -106,7 +108,7 @@ public class TitleLayer implements Disposable {
     }
 
     private boolean enabled(int i) {
-        return settings || i != 1;           // Lanjut: there is no saved game yet
+        return settings || i != 1 || canContinue;
     }
 
     public void update(float dt) {
@@ -169,6 +171,12 @@ public class TitleLayer implements Disposable {
             case 0:
                 game.audio.playSfx("mulai");
                 leave(game::startNewGame);
+                break;
+            case 1:
+                if (canContinue) {
+                    game.audio.playSfx("mulai");
+                    leave(game::continueGame);
+                }
                 break;
             case 2:
                 game.audio.playSfx("pilih");

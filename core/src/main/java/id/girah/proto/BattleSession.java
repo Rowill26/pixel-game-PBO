@@ -16,6 +16,7 @@ import id.girah.battle.StatusBattle;
 import id.girah.io.BabadExporter;
 import id.girah.karakter.Balian;
 import id.girah.karakter.CalonArang;
+import id.girah.karakter.EfekPemulihan;
 import id.girah.karakter.EnergiBatinHabisException;
 import id.girah.karakter.JarakAksi;
 import id.girah.karakter.JenisSasaran;
@@ -176,9 +177,7 @@ final class BattleSession implements BattleListener {
         }
         if (weakBoss) {
             for (MakhlukGirah f : foes) {
-                while (f.isBos() && f.getNyawa() * 100 > f.getNyawaMaks() * 33) {
-                    f.terimaSerangan(40);
-                }
+                f.lemahkanUntukUji();
             }
         }
         BattleManager bm = new BattleManager(party, foes, BattleManager.TANPA_BATAS_RONDE, tas);
@@ -222,10 +221,7 @@ final class BattleSession implements BattleListener {
         arena.actors.removeAll(free);                // posisi yang tidak dipakai rencana tidak ditampilkan
         if (weakBoss) {
             for (KarakterMitos k : bm.getLawan()) {
-                MakhlukGirah f = (MakhlukGirah) k;
-                while (f.isBos() && f.getNyawa() * 100 > f.getNyawaMaks() * 33) {
-                    f.terimaSerangan(40);
-                }
+                ((MakhlukGirah) k).lemahkanUntukUji();
             }
         }
         return start(game, arena, bm, made, auto, fast);
@@ -561,6 +557,9 @@ final class BattleSession implements BattleListener {
         KarakterMitos aktor = battle.getAktor();
         List<KarakterMitos> list = item == 0 ? battle.getSasaranSerang() : battle.getSasaranJurus();
         boolean all = item == 1 && aktor.getSasaranJurus() == JenisSasaran.SEMUA_LAWAN;
+        if (!all && list.isEmpty()) {
+            return;
+        }
         perform(item, all ? null : list.get(0));
     }
 
@@ -681,7 +680,10 @@ final class BattleSession implements BattleListener {
                 battle.serang(k.getTarget());
             }
         } catch (EnergiBatinHabisException e) {
-            battle.serang(battle.getSasaranSerang().get(0));
+            List<KarakterMitos> cadangan = battle.getSasaranSerang();
+            if (!cadangan.isEmpty()) {
+                battle.serang(cadangan.get(0));
+            }
         }
     }
 
@@ -703,6 +705,8 @@ final class BattleSession implements BattleListener {
         }
         if (playing != null) {
             advance(playing, dt);
+        } else {
+            game.rig.release();
         }
         updateTransform(dt);
         updateNarration(dt);
@@ -1165,7 +1169,7 @@ final class BattleSession implements BattleListener {
             game.effects.play("lingkar_perlindungan", c[0], c[1], 0.1f);
             game.audio.playSfx("mantra-lingkar-suci", 0.7f);
             for (KarakterMitos k : living) {
-                int gain = k.pulihkanEnergiBatin(10);
+                int gain = k.terimaPemulihan(EfekPemulihan.LINGKAR_BHARADAH);
                 Actor25D a = actorOf.get(k);
                 if (a != null && gain > 0) {
                     a.energi = k.getEnergiBatin();
@@ -1179,7 +1183,7 @@ final class BattleSession implements BattleListener {
             game.effects.play("doa_ratna", c[0], c[1], 0.1f);
             game.audio.playSfx("pulih", 0.9f);
             for (KarakterMitos k : living) {
-                int heal = k.sembuhkan(15);
+                int heal = k.terimaPemulihan(EfekPemulihan.DOA_RATNA);
                 Actor25D a = actorOf.get(k);
                 if (a != null && heal > 0) {
                     a.nyawa = k.getNyawa();

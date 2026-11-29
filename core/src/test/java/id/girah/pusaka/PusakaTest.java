@@ -1,5 +1,6 @@
 package id.girah.pusaka;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.karakter.CalonArang;
@@ -18,7 +19,7 @@ class PusakaTest {
     @Test
     @DisplayName("Tirta Suci memulihkan nyawa, dibatasi maksimum")
     void tirtaSuci() {
-        senopati.terimaSerangan(38);                        // 30 kerusakan -> 90
+        lukai(senopati, 38);                        // 30 kerusakan -> 90
         TirtaSuci tirta = new TirtaSuci();
         assertTrue(tirta.bisaDipakaiPada(senopati));
 
@@ -32,13 +33,13 @@ class PusakaTest {
     void tirtaSuciTidakBergunaUntukYangSehatAtauGugur() {
         TirtaSuci tirta = new TirtaSuci();
         assertFalse(tirta.bisaDipakaiPada(senopati), "Nyawa masih penuh");
-        senopati.terimaSerangan(10_000);
+        lukai(senopati, 10_000);
         assertFalse(tirta.bisaDipakaiPada(senopati), "Sudah gugur");
     }
 
     @Test
     void tirtaSuciKeDiriSendiri() {
-        senopati.terimaSerangan(18);
+        lukai(senopati, 18);
         assertTrue(new TirtaSuci().gunakan(senopati, senopati).startsWith("Arya memercikkan Tirta Suci kepada dirinya sendiri."));
     }
 

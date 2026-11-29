@@ -1,5 +1,6 @@
 package id.girah.io;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.battle.BattleManager;
@@ -39,7 +40,7 @@ class BabadExporterTest {
     /** Pertarungan satu ronde yang dimenangkan Senopati. */
     private static BattleManager pertarunganSelesai(String namaSenopati) {
         Leak leak = new Leak("Leak Setra");
-        leak.terimaSerangan(62);                            // -> nyawa 1
+        lukai(leak, 62);                            // -> nyawa 1
         BattleManager battle = new BattleManager(List.of(new Senopati(namaSenopati)), List.of(leak));
         battle.mulai();
         battle.serang(leak);

@@ -1,5 +1,6 @@
 package id.girah.ai;
 
+import static id.girah.karakter.KarakterTestHelper.lukai;
 import static org.junit.jupiter.api.Assertions.*;
 
 import id.girah.karakter.Balian;
@@ -68,7 +69,7 @@ class StrategiDasarTest {
     @Test
     @DisplayName("Serangan diarahkan ke lawan dengan nyawa terendah")
     void incarYangTerlemah() {
-        senopati.terimaSerangan(60);                        // 52 kerusakan -> 68, lebih rendah dari Wiku 85
+        lukai(senopati, 60);                        // 52 kerusakan -> 68, lebih rendah dari Wiku 85
         KeputusanAksi k = new StrategiDasar(tetap(0.99)).tentukan(new Leak("Leak"), List.of(wiku, senopati),
                 List.of(wiku, senopati));
         assertEquals(KeputusanAksi.serang(senopati).toString(), k.toString());
@@ -98,11 +99,11 @@ class StrategiDasarTest {
         Balian balian = new Balian("Penyembuh");
         StrategiDasar strategi = new StrategiDasar();
 
-        senopati.terimaSerangan(60);                        // 68/120, di atas 50%
+        lukai(senopati, 60);                        // 68/120, di atas 50%
         assertEquals(KeputusanAksi.Jenis.SERANG,
                 strategi.tentukan(balian, List.of(wiku), List.of(senopati)).getJenis());
 
-        senopati.terimaSerangan(18);                        // 10 kerusakan -> 58/120, di bawah 50%
+        lukai(senopati, 18);                        // 10 kerusakan -> 58/120, di bawah 50%
         KeputusanAksi k = strategi.tentukan(balian, List.of(wiku), List.of(senopati));
         assertEquals(KeputusanAksi.Jenis.JURUS, k.getJenis());
         assertSame(senopati, k.getTarget());

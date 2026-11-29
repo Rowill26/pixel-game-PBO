@@ -206,7 +206,10 @@ public class PengendaliMusuh implements BattleListener {
             }
         } catch (EnergiBatinHabisException | IllegalArgumentException e) {
             // Energi kurang atau sasaran tidak lagi sah: musuh tetap bertindak dengan serangan biasa.
-            battle.serang(battle.getSasaranSerang().get(0));
+            List<KarakterMitos> cadangan = battle.getSasaranSerang();
+            if (!cadangan.isEmpty()) {
+                battle.serang(cadangan.get(0));
+            }
         }
     }
 

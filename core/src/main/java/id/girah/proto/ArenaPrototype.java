@@ -89,6 +89,8 @@ public class ArenaPrototype extends ApplicationAdapter {
     private id.girah.cerita.StatusCerita storyStatus = new id.girah.cerita.StatusCerita();
     /** Rencana pertarungan yang sedang berjalan (panduan 12), atau {@code null} untuk pertarungan uji dari arena.json. */
     private id.girah.alur.RencanaPertarungan plan;
+    /** Penyimpan progres lokal (tombol Lanjut di layar judul). */
+    private id.girah.io.PenyimpanProgres saveStore;
 
     id.girah.cerita.StatusCerita storyStatus() {
         return storyStatus;
@@ -140,6 +142,7 @@ public class ArenaPrototype extends ApplicationAdapter {
         glow = radialTexture(64);
         shaft = shaftTexture();
         effects = new FxPlayer();
+        saveStore = new id.girah.io.PenyimpanProgres(Gdx.files.local("save/progres.json").file().toPath());
         story = new StoryLayer(this);
         title = new TitleLayer(this);
         cam.setToOrtho(false, ArenaData.VIEW_W, ArenaData.VIEW_H);
@@ -167,8 +170,90 @@ public class ArenaPrototype extends ApplicationAdapter {
         story.start(id.girah.alur.AlurCerita.NASKAH_AWAL);
     }
 
+    /** {@code true} jika ada file simpanan progres untuk mengaktifkan tombol "Lanjut". */
+    boolean hasSavedGame() {
+        return saveStore != null && saveStore.adaSimpanan();
+    }
+
+    /** Menu "Lanjut": memulihkan status cerita, tas pusaka, dan posisi naskah/pertarungan terakhir. */
+    void continueGame() {
+        if (!hasSavedGame()) {
+            title.open();
+            return;
+        }
+        try {
+            id.girah.io.PenyimpanProgres.Progres p = saveStore.muat();
+            boolean valid = p.getJenis() == id.girah.io.PenyimpanProgres.JenisPosisi.CERITA
+                    ? StoryLayer.exists(p.getTujuan())
+                    : Gdx.files.internal("pertarungan/" + p.getTujuan() + ".json").exists();
+            if (!valid) {
+                throw new java.io.IOException("Tujuan simpanan tidak ditemukan: " + p.getTujuan());
+            }
+            storyStatus = p.getStatus();
+            bag = p.getTas();
+            plan = null;
+            if (p.getJenis() == id.girah.io.PenyimpanProgres.JenisPosisi.CERITA) {
+                story.start(p.getTujuan());
+            } else {
+                startBattle(p.getTujuan());
+            }
+        } catch (java.io.IOException e) {
+            Gdx.app.error("Save", "Gagal memuat progres: " + e.getMessage());
+            clearSavedProgress();
+            loadArena("girah", null);
+            title.open();
+        }
+    }
+
+    private boolean canSave() {
+        return saveStore != null && options.title && !options.demo && options.story == null && options.battle == null;
+    }
+
+    void saveStoryProgress(String scriptId) {
+        if (!canSave()) {
+            return;
+        }
+        try {
+            id.girah.pusaka.TasPusaka tas = bag != null ? bag : BattleSession.newBag();
+            saveStore.simpan(new id.girah.io.PenyimpanProgres.Progres(
+                    id.girah.io.PenyimpanProgres.JenisPosisi.CERITA, scriptId, storyStatus, tas));
+        } catch (java.io.IOException e) {
+            Gdx.app.error("Save", "Gagal menyimpan progres cerita: " + e.getMessage());
+        }
+    }
+
+    private void saveBattleProgress(String battleId) {
+        if (!canSave()) {
+            return;
+        }
+        try {
+            id.girah.pusaka.TasPusaka tas = bag != null ? bag : BattleSession.newBag();
+            saveStore.simpan(new id.girah.io.PenyimpanProgres.Progres(
+                    id.girah.io.PenyimpanProgres.JenisPosisi.PERTARUNGAN, battleId, storyStatus, tas));
+        } catch (java.io.IOException e) {
+            Gdx.app.error("Save", "Gagal menyimpan progres pertarungan: " + e.getMessage());
+        }
+    }
+
+    private void clearSavedProgress() {
+        if (!canSave()) {
+            return;
+        }
+        try {
+            saveStore.hapus();
+        } catch (java.io.IOException e) {
+            Gdx.app.error("Save", "Gagal menghapus simpanan: " + e.getMessage());
+        }
+    }
+
     /** Akhir alur (naskah tanpa "then", atau menang tanpa naskah lanjutan): kembali ke layar judul. */
     void backToTitle() {
+        clearSavedProgress();
+        returnToTitleKeepingSave();
+    }
+
+    /** Kembali ke layar judul tanpa menghapus file simpanan (mis. saat ESC ditekan di layar cerita). */
+    private void returnToTitleKeepingSave() {
         plan = null;
         loadArena("girah", null);
         title.open();
@@ -195,6 +280,7 @@ public class ArenaPrototype extends ApplicationAdapter {
         }
         bagBeforeBattle = bag.salin();
         session = BattleSession.create(this, arena, rencana, bag, options.demo, options.fast, options.weakBoss);
+        saveBattleProgress(battleId);
         playBattleBgm();
         Gdx.app.log("battle", "rencana: " + rencana);
     }
@@ -326,14 +412,15 @@ public class ArenaPrototype extends ApplicationAdapter {
         if (title.active) {
             return;                              // the title screen reads its own keys
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.C) && !story.active) {
+        if (options.pamer && Gdx.input.isKeyJustPressed(Input.Keys.C) && !story.active) {
             story.start("contoh_babak2");
             return;
         }
         if (story.active) {
-            // the story screen owns the keys; only the view toggles still work
+            // the story screen owns the keys; ESC returns to title screen without clearing save
             if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 story.active = false;
+                returnToTitleKeepingSave();
             }
             return;
         }
@@ -411,16 +498,16 @@ public class ArenaPrototype extends ApplicationAdapter {
         if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
             audio.toggleEnabled();
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.T) && arena.modes.size() > 1) {
+        if (options.pamer && Gdx.input.isKeyJustPressed(Input.Keys.T) && arena.modes.size() > 1) {
             List<String> names = new ArrayList<>(arena.modes.keySet());
             mode = arena.modes.get(names.get((names.indexOf(mode.name) + 1) % names.size()));
             particles.clear();
             applyGrade();
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
+        if (options.pamer && Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
             loadArena(0, null);
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
+        if (options.pamer && Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) {
             loadArena(1, null);
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.P)) {
@@ -1252,10 +1339,10 @@ public class ArenaPrototype extends ApplicationAdapter {
         }
         if (session == null) {
             pamerTriggers();
+            updateAction(dt);
+            checkBeaten();
+            checkTransform();
         }
-        updateAction(dt);
-        checkBeaten();
-        checkTransform();
         rig.update(realDt, time);
         for (Actor25D a : arena.actors) {
             a.update(dt);
@@ -1276,7 +1363,7 @@ public class ArenaPrototype extends ApplicationAdapter {
             }
         }
         particles.ambient(mode.particles, realDt);
-        if (mode.torches && MathUtils.randomBoolean(0.5f)) {
+        if (mode.torches && !arena.torches.isEmpty() && MathUtils.randomBoolean(0.5f)) {
             float[] t = arena.torches.get(MathUtils.random(arena.torches.size() - 1));
             particles.ember(t[0], t[1] + 4f);
         }
@@ -1612,26 +1699,40 @@ public class ArenaPrototype extends ApplicationAdapter {
     public void dispose() {
         if (session != null) {
             session.stop();
+            session = null;
         }
-        arena.dispose();
+        if (arena != null) {
+            arena.dispose();
+            arena = null;
+        }
         for (Texture[][] t : spriteCache.values()) {
+            if (t == null) {
+                continue;
+            }
             for (Texture[] set : t) {
+                if (set == null) {
+                    continue;
+                }
                 for (Texture tex : set) {
-                    tex.dispose();
+                    if (tex != null) {
+                        tex.dispose();
+                    }
                 }
             }
         }
-        batch.dispose();
-        effects.dispose();
+        spriteCache.clear();
+        regions.clear();
+        if (batch != null) batch.dispose();
+        if (effects != null) effects.dispose();
         audio.dispose();
-        story.dispose();
-        title.dispose();
-        lit.dispose();
-        post.dispose();
-        hud.dispose();
-        flatNormal.dispose();
-        pixel.dispose();
-        glow.dispose();
-        shaft.dispose();
+        if (story != null) story.dispose();
+        if (title != null) title.dispose();
+        if (lit != null) lit.dispose();
+        if (post != null) post.dispose();
+        if (hud != null) hud.dispose();
+        if (flatNormal != null) flatNormal.dispose();
+        if (pixel != null) pixel.dispose();
+        if (glow != null) glow.dispose();
+        if (shaft != null) shaft.dispose();
     }
 }

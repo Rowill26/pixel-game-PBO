@@ -145,6 +145,7 @@ public class StoryLayer implements Disposable {
         toast = "";
         toastLeft = 0f;
         active = true;
+        game.saveStoryProgress(script);
         Gdx.app.log("cerita", "mulai: " + script);
         show();
     }

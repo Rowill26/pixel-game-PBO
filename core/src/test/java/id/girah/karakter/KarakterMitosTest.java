@@ -186,4 +186,17 @@ class KarakterMitosTest {
     void bawaanTidakAdaGiliranTambahan() {
         assertFalse(karakter.ambilGiliranTambahan());
     }
+
+    @Test
+    void terimaPemulihanResmiMemulihkanNyawaDanEnergi() throws EnergiBatinHabisException {
+        karakter.terimaSerangan(35); // -30 nyawa -> 70
+        assertEquals(15, karakter.terimaPemulihan(EfekPemulihan.DOA_RATNA));
+        assertEquals(85, karakter.getNyawa());
+
+        karakter.pakai(25); // 15 energi tersisa
+        assertEquals(10, karakter.terimaPemulihan(EfekPemulihan.LINGKAR_BHARADAH));
+        assertEquals(25, karakter.getEnergiBatin());
+
+        assertThrows(NullPointerException.class, () -> karakter.terimaPemulihan(null));
+    }
 }

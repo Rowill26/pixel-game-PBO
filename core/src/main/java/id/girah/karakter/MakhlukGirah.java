@@ -52,4 +52,17 @@ public abstract class MakhlukGirah extends KarakterMitos {
         sudahBerucapNyawaRendah = true;
         return ucapanNyawaRendah();
     }
+
+    /**
+     * Khusus mode uji ({@code --uji-bos-lemah}): menurunkan nyawa bos hingga <= 33%
+     * sebelum pertarungan dimulai. Tidak berpengaruh pada musuh non-bos.
+     */
+    public void lemahkanUntukUji() {
+        if (!isBos()) {
+            return;
+        }
+        while (getNyawa() * 100 > getNyawaMaks() * 33) {
+            terimaSerangan(40);
+        }
+    }
 }
