@@ -17,3 +17,20 @@ tasks.named('run') {
         jvmArgs '-XstartOnFirstThread'
     }
 }
+
+tasks.named('jar') {
+    archiveBaseName.set(rootProject.name)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    from(rootProject.file('assets')) {
+        exclude 'babad/**'
+        exclude 'save/**'
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/INDEX.LIST'
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+}
